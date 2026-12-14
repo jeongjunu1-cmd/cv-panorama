@@ -79,7 +79,7 @@ E2 한 번 실행에 약 6–8분 걸린다.
 
 ## 보고서와 기록
 
-- `report/report.pdf` — 보고서 (원본 `report/report.html`, 편집용 사본 `report/report.docx`)
+- `report/ComputerVisionReport_12223609_정준우.pdf` — 보고서 (원본 `report/report.html`, 편집용 사본 `report/report.docx`)
 - `PREDICTIONS.md` — 실험 전에 쓴 예측
 - `LOG.md` — 날짜별 실패·변경 기록
 - `AI_USAGE.md` — AI 사용 기록
