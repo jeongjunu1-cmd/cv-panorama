@@ -1,54 +1,54 @@
-# Predictions (written before seeing the results)
+# 예측 (결과를 보기 전에 작성)
 
-작성: 2026-12-14. 결과를 보기 전에 본인 답변을 바탕으로 정리함.
+작성: 2026-12-14. 결과를 보기 전에 본인 답변을 바탕으로 정리함. 처음에는 영어로 썼고 실험 후 한국어로 옮겼다(내용 동일, 영어 원본은 git 첫 커밋에 있음).
 
-## E1a — Harris (fixed scale) vs SIFT detector
-- **Adjacent frames:** SIFT will give more correct matches than Harris.
-- **Downscaled copies (1.5×, 2×, 3×):** Harris will drop sharply as the scale factor grows, while SIFT keeps more of its matches.
-- **Why:** Harris looks at corners through one fixed window size, so after downscaling the same corner covers a different number of pixels and is no longer detected at the same place or described the same way. SIFT searches over scales (DoG over octaves) and picks the scale at which each blob responds most, so the same point is found at a scale that grows with the image.
+## E1a — Harris(고정 스케일) vs SIFT 검출기
+- **인접 프레임:** SIFT가 Harris보다 맞는 매칭이 많을 것이다.
+- **축소본(1.5×, 2×, 3×):** 축소 배율이 커질수록 Harris는 급격히 줄고, SIFT는 매칭을 더 많이 유지할 것이다.
+- **이유:** Harris는 하나로 고정된 창 크기로 코너를 본다. 그래서 축소하면 같은 코너가 다른 수의 픽셀을 차지하게 되고, 같은 위치에서 검출되지 않거나 같은 방식으로 기술되지 않는다. SIFT는 스케일을 탐색하고(옥타브에 걸친 DoG) 각 블롭이 가장 강하게 반응하는 스케일을 고르므로, 같은 점이 영상 크기에 비례하는 스케일에서 다시 찾아진다.
 
-## E1b — Limits of the lecture SIFT
-- **Rotated copies:** 90° will match best and 15° worst (30° in between).
-- **Why:** A 90° rotation only permutes the pixel grid, so gradients rotate exactly and the dominant orientation moves by exactly nine 10° bins. 30° is a multiple of the 10° bin width, so the peak moves by three bins, but the image has to be resampled. 15° falls in the middle of a bin, so the peak can land in either of two bins and the descriptor window is turned by a different angle in the two images.
-- **Downscaling vs rotation:** the lecture version will be weaker on the downscaled copies than on the rotated ones.
-- **Why:** the detector finds the right scale, but the lecture descriptor always uses a 16×16-pixel window in the octave image, whatever the key-point's scale inside the octave. When the image shrinks by 1.5× or 3× (not a power of two), the same point falls at a different level of a different octave, and a fixed window then covers a different part of the scene. Rotation is handled by the dominant orientation; scale is only partly handled. The first improvement to try is therefore a window that grows with the key-point scale.
+## E1b — 강의 SIFT의 한계
+- **회전본:** 90°가 가장 잘 맞고 15°가 가장 안 맞을 것이다(30°는 그 사이).
+- **이유:** 90° 회전은 픽셀 격자의 순서만 바꾸므로 기울기도 정확히 회전하고, 주 방향은 10° bin으로 정확히 9칸 이동한다. 30°는 bin 폭 10°의 배수라서 봉우리가 3칸 이동하지만 영상을 다시 샘플링해야 한다. 15°는 bin의 한가운데라서 봉우리가 두 bin 중 어느 쪽에도 떨어질 수 있고, 그러면 두 영상에서 기술자 창이 서로 다른 각도로 돌아간다.
+- **축소 vs 회전:** 강의 버전은 회전본보다 축소본에서 더 약할 것이다.
+- **이유:** 검출기는 맞는 스케일을 찾지만, 강의 버전의 기술자는 키포인트가 옥타브 안의 어떤 스케일에 있든 항상 옥타브 영상에서 16×16 픽셀 창을 쓴다. 영상이 1.5배나 3배(2의 거듭제곱이 아님)로 줄면 같은 점이 다른 옥타브의 다른 레벨에 놓이고, 고정된 창은 장면의 다른 부분을 덮게 된다. 회전은 주 방향으로 처리되지만 스케일은 일부만 처리된다. 그래서 가장 먼저 시도할 개선은 키포인트 스케일에 따라 커지는 창이다.
 
 ## E2 — Ratio test (off / 0.6 / 0.75 / 0.9)
-- **Number of matches:** falls as the test gets stricter (off > 0.9 > 0.75 > 0.6).
-- **Inlier ratio:** rises as the test gets stricter (0.6 highest, off lowest).
-- **RANSAC iterations needed:** fall as the test gets stricter.
-- **Why:** a wrong nearest neighbour usually has a second neighbour almost as close (the descriptor is ambiguous), so its d1/d2 is near 1, while a correct match stands out (small d1/d2). A stricter threshold removes mostly wrong matches, so fewer matches survive but a larger share of them are correct. The iterations needed to draw one all-inlier sample of four, N = log(1 − p) / log(1 − w⁴), fall quickly as the inlier ratio w rises, because w enters to the fourth power.
+- **매칭 수:** 기준이 엄격할수록 줄어든다(off > 0.9 > 0.75 > 0.6).
+- **Inlier 비율:** 기준이 엄격할수록 오른다(0.6이 가장 높고 off가 가장 낮음).
+- **필요한 RANSAC 반복 수:** 기준이 엄격할수록 줄어든다.
+- **이유:** 틀린 최근접 이웃은 보통 거의 비슷하게 가까운 두 번째 이웃이 있어서(기술자가 애매함) d1/d2가 1에 가깝고, 맞는 매칭은 두드러진다(d1/d2가 작음). 기준을 엄격하게 하면 주로 틀린 매칭이 빠지므로, 남는 매칭은 적어도 맞는 비율이 커진다. inlier로만 된 4점 표본을 한 번 뽑는 데 필요한 반복 수 N = log(1 − p) / log(1 − w⁴)는 inlier 비율 w가 네제곱으로 들어가기 때문에 w가 오르면 빠르게 줄어든다.
 
-## E4 — RANSAC iterations (20 / 100 / 500) and threshold τ (1 / 3 / 10 px)
-- **Iterations:** 500 iterations will be the most stable over 10 runs (smallest variance of the inlier count); 20 iterations the least.
-- **Threshold:** the inlier count will grow with τ (τ = 10 px most, τ = 1 px fewest).
-- **Why:** with few iterations, whether an all-inlier sample of four is drawn, and how good the best one is, depends on luck, so repeated runs differ; more iterations make finding a good sample almost certain, so runs agree. A larger τ accepts matches with larger transfer error |Hp − q| as inliers. The cost: with τ too large, wrong matches that happen to land within τ are also counted as inliers and enter the refit, so the homography can get less accurate (larger check-point error) even though the inlier count is higher; with τ too small (1 px), correct matches with ordinary localisation noise are rejected.
+## E4 — RANSAC 반복 (20 / 100 / 500)과 임계값 τ (1 / 3 / 10 px)
+- **반복:** 10번 돌렸을 때 500회가 가장 안정적이고(inlier 수의 분산이 가장 작음) 20회가 가장 불안정할 것이다.
+- **임계값:** τ가 클수록 inlier 수가 늘어난다(τ = 10 px가 가장 많고 τ = 1 px가 가장 적음).
+- **이유:** 반복이 적으면 inlier로만 된 4점 표본을 뽑는지, 뽑은 표본 중 가장 좋은 것이 얼마나 좋은지가 운에 달려 있어서 실행마다 결과가 달라진다. 반복이 많으면 좋은 표본을 거의 확실히 찾으므로 결과가 일치한다. τ가 크면 전달 오차 |Hp − q|가 더 큰 매칭까지 inlier로 받아들인다. 대가도 있다. τ가 너무 크면 우연히 τ 안에 들어온 틀린 매칭도 inlier로 세어져 refit에 들어가므로, inlier 수는 많아도 호모그래피가 덜 정확해질 수 있다(체크포인트 오차가 커짐). τ가 너무 작으면(1 px) 평범한 위치 잡음이 있는 맞는 매칭도 버려진다.
 
-## E3 — 4-point model vs refit on all inliers, with / without normalisation
-- **Model:** refitting on all inliers will give a smaller check-point error than the best 4-point sample.
-- **Normalisation:** without coordinate normalisation the error will be larger.
-- **Why:** the four points chosen by RANSAC are only the sample that explained the most matches; each carries its own localisation error, and with only four points H fits them exactly, noise included. A least-squares fit on hundreds of inliers averages that noise out. Without normalisation, the columns of A mix entries of order 1 (the constant terms), order 10³ (x, y) and order 10⁶ (products such as x·x'), so A is badly conditioned and the smallest singular vector is sensitive to rounding and noise. Hartley's normalisation (centroid at the origin, mean distance √2) brings every column to a similar scale.
+## E3 — 4점 모델 vs inlier 전체로 refit, 정규화 유무
+- **모델:** inlier 전체로 refit한 쪽이 가장 좋은 4점 표본보다 체크포인트 오차가 작을 것이다.
+- **정규화:** 좌표 정규화를 하지 않으면 오차가 더 클 것이다.
+- **이유:** RANSAC이 고른 4점은 가장 많은 매칭을 설명한 표본일 뿐이고, 각 점에는 위치 오차가 있다. 점이 4개뿐이면 H가 잡음까지 포함해 그 점들에 정확히 맞춰진다. 수백 개의 inlier로 최소제곱 피팅을 하면 그 잡음이 평균된다. 정규화를 하지 않으면 A의 열에 크기 1(상수항), 10³(x, y), 10⁶(x·x' 같은 곱) 정도의 값이 섞여서 A의 조건이 나빠지고, 가장 작은 특이벡터가 반올림과 잡음에 민감해진다. Hartley 정규화(무게중심을 원점으로, 평균 거리 √2)는 모든 열을 비슷한 크기로 맞춘다.
 
-## E5 — Forward vs inverse warping, nearest vs bilinear
-- **Holes:** only forward warping will leave holes; inverse warping will have none.
-- **Where:** the end frames (farthest from the reference) will have the most holes.
-- **Why:** forward warping sends each source pixel to one place on the canvas; where the warp stretches the image (area stretch > 1), neighbouring source pixels land more than one canvas pixel apart and the pixels in between receive nothing. Inverse warping visits every canvas pixel and looks its value up in the source, so every pixel inside the footprint gets a value. Frames far from the reference are stretched the most on the plane, so they show the most holes; bilinear splatting spreads each pixel over four neighbours and should leave fewer holes than rounding to the nearest pixel.
+## E5 — 순방향 vs 역방향 워핑, nearest vs 쌍선형
+- **구멍:** 순방향 워핑에서만 구멍이 생기고 역방향 워핑에는 없을 것이다.
+- **위치:** 끝 프레임(기준에서 가장 먼 프레임)에 구멍이 가장 많을 것이다.
+- **이유:** 순방향 워핑은 원본 픽셀 하나를 캔버스의 한 위치로 보낸다. 워핑이 영상을 늘리는 곳(면적 늘어남 > 1)에서는 이웃한 원본 픽셀이 캔버스에서 1픽셀보다 멀리 떨어져 도착하고, 그 사이 픽셀은 값을 받지 못한다. 역방향 워핑은 캔버스 픽셀마다 원본에서 값을 찾아오므로, 프레임이 차지하는 영역 안의 모든 픽셀이 값을 받는다. 기준에서 먼 프레임일수록 평면 위에서 가장 많이 늘어나므로 구멍도 가장 많다. 쌍선형 splatting은 각 픽셀을 주변 4칸에 나눠 뿌리므로 nearest보다 구멍이 적을 것이다.
 
-## E6 — Blend band width (0 / 10 / 50 / 200 px / whole overlap)
-- **Seam visibility:** band 0 (hard seam) will show the seam most clearly; it fades as the band widens.
-- **Ghosting:** ghosting will grow as the band widens (whole overlap worst).
-- **Why:** with a hard seam, any difference in exposure or a small misalignment between the two frames appears as a sudden step along one line. A band spreads that step over its width, so it becomes a gradual change that the eye hardly notices. But inside the band both frames contribute at once, so wherever they are not perfectly aligned the same structure appears twice, faintly offset. The wider the band, the larger the area where this double image can appear, so the trade-off is seam visibility against ghosting.
+## E6 — 블렌딩 띠 폭 (0 / 10 / 50 / 200 px / 겹침 전체)
+- **이음새:** 폭 0(경계 자르기)에서 이음새가 가장 잘 보이고, 띠가 넓어질수록 흐려진다.
+- **고스트:** 띠가 넓어질수록 고스트가 커진다(겹침 전체가 가장 심함).
+- **이유:** 경계를 딱 자르면 두 프레임의 노출 차이나 작은 정렬 오차가 한 선을 따라 갑작스러운 단차로 나타난다. 띠를 쓰면 그 단차가 띠 폭에 걸쳐 퍼져서 눈에 거의 띄지 않는 완만한 변화가 된다. 하지만 띠 안에서는 두 프레임이 동시에 섞이므로, 정렬이 완벽하지 않은 곳에서는 같은 구조가 살짝 어긋나 두 번 보인다. 띠가 넓을수록 이런 이중 영상이 생길 수 있는 면적이 커지므로, 이음새와 고스트는 맞교환 관계다.
 
-## E7 — Frame interval (every 5 / 15 / 30 / 60 frames)
-- **Inliers per pair:** fall as the interval grows (every 5 most, every 60 fewest).
-- **Accumulated error at the last frame:** falls as the interval grows (every 5 worst, every 60 best).
-- **Why:** frames farther apart overlap less and see the scene from more different angles, so fewer key-points are shared and fewer matches survive as inliers. But the last frame's homography is the product of every pairwise homography along the chain, and each factor carries its own small error. Every 5 frames needs about 12 times as many factors as every 60 to cover the same sweep, so the small errors pile up more. As long as the wide pairs still have enough inliers to be estimated well, fewer and wider steps should drift less; if the interval is so wide that a pair fails, the error would jump instead.
+## E7 — 프레임 간격 (5 / 15 / 30 / 60프레임마다)
+- **쌍당 inlier:** 간격이 넓을수록 줄어든다(5가 가장 많고 60이 가장 적음).
+- **마지막 프레임의 누적 오차:** 간격이 넓을수록 줄어든다(5가 가장 나쁘고 60이 가장 좋음).
+- **이유:** 멀리 떨어진 프레임일수록 겹침이 적고 장면을 더 다른 각도에서 보므로, 공유하는 키포인트가 적고 inlier로 남는 매칭도 적다. 하지만 마지막 프레임의 호모그래피는 체인을 따라 쌍별 호모그래피를 모두 곱한 것이고, 각각에는 작은 오차가 있다. 같은 회전을 덮으려면 5프레임 간격은 60프레임 간격보다 약 12배 많은 곱이 필요하므로 작은 오차가 더 많이 쌓인다. 넓은 간격의 쌍도 잘 추정할 만큼 inlier가 충분하다면, 적고 넓은 단계가 덜 어긋날 것이다. 간격이 너무 넓어 쌍 하나가 실패하면 오차는 오히려 크게 뛸 것이다.
 
-## E8 — Reference frame: first vs middle
-- **End frames:** with the first frame as reference, the last frame will be stretched enormously.
-- **Canvas:** the canvas will be much larger than with the middle frame as reference.
-- **Why:** a planar panorama projects every frame onto the image plane of the reference. A ray at angle θ from the reference's optical axis lands at x = f·tan θ, which grows without bound as θ approaches 90°. With the middle frame as reference, the farthest edge is about half the sweep plus half the field of view away (≈ 30° + 30° = 60°). With the first frame, the far edge of the last frame is the whole sweep plus half the field of view away (≈ 61° + 30° ≈ 90°), right at the point where tan θ blows up, so that frame could even reach the horizon and the canvas would have no finite size.
+## E8 — 기준 프레임: 첫 프레임 vs 가운데
+- **끝 프레임:** 첫 프레임을 기준으로 하면 마지막 프레임이 엄청나게 늘어날 것이다.
+- **캔버스:** 가운데 프레임을 기준으로 할 때보다 캔버스가 훨씬 커질 것이다.
+- **이유:** 평면 파노라마는 모든 프레임을 기준 프레임의 영상 평면에 투영한다. 기준의 광축에서 θ만큼 떨어진 광선은 x = f·tan θ에 찍히고, θ가 90°에 가까워지면 끝없이 커진다. 가운데 프레임이 기준이면 가장 먼 가장자리는 회전의 절반 + 화각의 절반만큼 떨어진다(≈ 30° + 30° = 60°). 첫 프레임이 기준이면 마지막 프레임의 먼 가장자리는 회전 전체 + 화각의 절반만큼 떨어진다(≈ 61° + 30° ≈ 90°). tan θ가 발산하는 바로 그 지점이라서, 그 프레임이 지평선까지 닿아 캔버스 크기가 유한하지 않을 수도 있다.
 
-## E9 — Parallax (Set 2, walking sideways)
-- **Where it breaks:** the near parapet will be misaligned, while the distant buildings will line up.
-- **Why:** a single homography can relate two views only if the camera purely rotates, or if the scene is one plane. Walking sideways translates the camera, and a translation t moves a point at depth Z by about f·t / Z pixels in the image. The buildings tens of metres away barely move, while the parapet less than 1 m away moves many times more. RANSAC will fit the homography to the majority, the far buildings, and the parapet's matches will be left as outliers with large residuals, so in the panorama the parapet will appear doubled or torn while the background stays aligned.
+## E9 — 시차 (Set 2, 옆으로 걸으며 촬영)
+- **어긋나는 곳:** 가까운 난간은 어긋나고 먼 건물은 맞을 것이다.
+- **이유:** 호모그래피 하나로 두 시점을 연결할 수 있는 것은 카메라가 순수하게 회전하거나 장면이 한 평면일 때뿐이다. 옆으로 걸으면 카메라가 이동하고, 이동 t는 깊이 Z인 점을 영상에서 약 f·t / Z 픽셀 움직인다. 수십 m 떨어진 건물은 거의 움직이지 않고, 1 m 안의 난간은 몇 배 더 움직인다. RANSAC은 다수인 먼 건물에 호모그래피를 맞추고, 난간의 매칭은 잔차가 큰 outlier로 남는다. 그래서 파노라마에서 배경은 맞고 난간은 두 겹으로 보이거나 찢어질 것이다.
