@@ -1,0 +1,158 @@
+{
+  "rows": [
+    {
+      "pair": "0-1",
+      "detector": "harris",
+      "kp_a": 2908,
+      "kp_b": 2845,
+      "matches": 978,
+      "correct": 852,
+      "precision": 0.8711656441717791,
+      "truth": "RANSAC reference (cp-validated)",
+      "truth_cp_err_px": 4.2434003037251244
+    },
+    {
+      "pair": "0-1",
+      "detector": "sift",
+      "kp_a": 9564,
+      "kp_b": 9563,
+      "matches": 2544,
+      "correct": 2003,
+      "precision": 0.7873427672955975,
+      "truth": "RANSAC reference (cp-validated)",
+      "truth_cp_err_px": 4.2434003037251244
+    },
+    {
+      "pair": "1-2",
+      "detector": "harris",
+      "kp_a": 2845,
+      "kp_b": 2278,
+      "matches": 1012,
+      "correct": 784,
+      "precision": 0.7747035573122529,
+      "truth": "RANSAC reference (cp-validated)",
+      "truth_cp_err_px": 3.6747584292734943
+    },
+    {
+      "pair": "1-2",
+      "detector": "sift",
+      "kp_a": 9563,
+      "kp_b": 9835,
+      "matches": 3069,
+      "correct": 2405,
+      "precision": 0.783642880417074,
+      "truth": "RANSAC reference (cp-validated)",
+      "truth_cp_err_px": 3.6747584292734943
+    },
+    {
+      "pair": "2-3",
+      "detector": "harris",
+      "kp_a": 2278,
+      "kp_b": 1844,
+      "matches": 953,
+      "correct": 881,
+      "precision": 0.9244491080797481,
+      "truth": "RANSAC reference (cp-validated)",
+      "truth_cp_err_px": 3.74357586964393
+    },
+    {
+      "pair": "2-3",
+      "detector": "sift",
+      "kp_a": 9835,
+      "kp_b": 8326,
+      "matches": 3376,
+      "correct": 2978,
+      "precision": 0.8821090047393365,
+      "truth": "RANSAC reference (cp-validated)",
+      "truth_cp_err_px": 3.74357586964393
+    },
+    {
+      "pair": "frame2 / 1.5x",
+      "detector": "harris",
+      "kp_a": 2278,
+      "kp_b": 1414,
+      "matches": 203,
+      "correct": 111,
+      "precision": 0.5467980295566502,
+      "truth": "exact"
+    },
+    {
+      "pair": "frame2 / 2.0x",
+      "detector": "harris",
+      "kp_a": 2278,
+      "kp_b": 917,
+      "matches": 156,
+      "correct": 19,
+      "precision": 0.12179487179487179,
+      "truth": "exact"
+    },
+    {
+      "pair": "frame2 / 3.0x",
+      "detector": "harris",
+      "kp_a": 2278,
+      "kp_b": 539,
+      "matches": 141,
+      "correct": 3,
+      "precision": 0.02127659574468085,
+      "truth": "exact"
+    },
+    {
+      "pair": "frame2 / 1.5x",
+      "detector": "sift",
+      "kp_a": 9835,
+      "kp_b": 5228,
+      "matches": 4267,
+      "correct": 3806,
+      "precision": 0.8919615655026951,
+      "truth": "exact"
+    },
+    {
+      "pair": "frame2 / 2.0x",
+      "detector": "sift",
+      "kp_a": 9835,
+      "kp_b": 3239,
+      "matches": 2784,
+      "correct": 2361,
+      "precision": 0.8480603448275862,
+      "truth": "exact"
+    },
+    {
+      "pair": "frame2 / 3.0x",
+      "detector": "sift",
+      "kp_a": 9835,
+      "kp_b": 1683,
+      "matches": 1543,
+      "correct": 1188,
+      "precision": 0.7699287103046014,
+      "truth": "exact"
+    }
+  ],
+  "ratio": 0.8,
+  "tol_adjacent": 3.0,
+  "config": {
+    "border": 5,
+    "contrast": 0.015,
+    "desc_clip": false,
+    "desc_gauss": false,
+    "desc_scale": true,
+    "desc_trilinear": true,
+    "edge": false,
+    "edge_r": 10.0,
+    "harris_k": 0.05,
+    "harris_nms": 3,
+    "harris_sigma_d": 1.0,
+    "harris_sigma_i": 2.0,
+    "harris_thr": 0.001,
+    "in_blur": 0.5,
+    "max_kp": 0,
+    "multi_ori": true,
+    "n_octaves": 0,
+    "n_scales": 3,
+    "ori_gauss": true,
+    "ori_interp": true,
+    "rootsift": true,
+    "sigma0": 1.6,
+    "subpixel": false,
+    "upsample": true
+  }
+}

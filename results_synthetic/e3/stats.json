@@ -1,0 +1,266 @@
+{
+  "pairs": [
+    {
+      "pair": "0-1",
+      "solver": "svd",
+      "model": "4-point",
+      "normalized": false,
+      "cp_err_mean": 0.6832003766113016,
+      "cp_err_std": 0.25116200118126963,
+      "cp_err_max": 1.0375881104374574,
+      "inliers": 508.7,
+      "cond(A)": 8590153.909997517
+    },
+    {
+      "pair": "0-1",
+      "solver": "svd",
+      "model": "4-point",
+      "normalized": true,
+      "cp_err_mean": 0.6832003765409655,
+      "cp_err_std": 0.2511620010905764,
+      "cp_err_max": 1.0375881091364814,
+      "inliers": 508.7,
+      "cond(A)": 61.36974968129535
+    },
+    {
+      "pair": "0-1",
+      "solver": "svd",
+      "model": "refit",
+      "normalized": false,
+      "cp_err_mean": 0.17034240421807617,
+      "cp_err_std": 2.7755575615628914e-17,
+      "cp_err_max": 0.1703424042180762,
+      "inliers": 506.0,
+      "cond(A)": 8590153.909997517
+    },
+    {
+      "pair": "0-1",
+      "solver": "svd",
+      "model": "refit",
+      "normalized": true,
+      "cp_err_mean": 0.15140321637365295,
+      "cp_err_std": 0.0,
+      "cp_err_max": 0.15140321637365295,
+      "inliers": 506.0,
+      "cond(A)": 61.36974968129535
+    },
+    {
+      "pair": "1-2",
+      "solver": "svd",
+      "model": "4-point",
+      "normalized": false,
+      "cp_err_mean": 0.6241675881976066,
+      "cp_err_std": 0.2516000808809417,
+      "cp_err_max": 1.2655012925522218,
+      "inliers": 370.1,
+      "cond(A)": 13212118.143407501
+    },
+    {
+      "pair": "1-2",
+      "solver": "svd",
+      "model": "4-point",
+      "normalized": true,
+      "cp_err_mean": 0.624167588269495,
+      "cp_err_std": 0.25160008083673746,
+      "cp_err_max": 1.2655012925647593,
+      "inliers": 370.1,
+      "cond(A)": 64.00594383885738
+    },
+    {
+      "pair": "1-2",
+      "solver": "svd",
+      "model": "refit",
+      "normalized": false,
+      "cp_err_mean": 0.14560782270097064,
+      "cp_err_std": 0.009809510144689743,
+      "cp_err_max": 0.15536178564510617,
+      "inliers": 368.1,
+      "cond(A)": 13212118.143407501
+    },
+    {
+      "pair": "1-2",
+      "solver": "svd",
+      "model": "refit",
+      "normalized": true,
+      "cp_err_mean": 0.12684497441366066,
+      "cp_err_std": 0.009527672205714667,
+      "cp_err_max": 0.13627983495881985,
+      "inliers": 366.7,
+      "cond(A)": 64.00594383885738
+    },
+    {
+      "pair": "2-3",
+      "solver": "svd",
+      "model": "4-point",
+      "normalized": false,
+      "cp_err_mean": 0.9313599080731633,
+      "cp_err_std": 0.3654432540433195,
+      "cp_err_max": 1.5108429806480081,
+      "inliers": 280.6,
+      "cond(A)": 10550985.604103686
+    },
+    {
+      "pair": "2-3",
+      "solver": "svd",
+      "model": "4-point",
+      "normalized": true,
+      "cp_err_mean": 0.9313599086965564,
+      "cp_err_std": 0.3654432545162688,
+      "cp_err_max": 1.5108429806377046,
+      "inliers": 280.6,
+      "cond(A)": 15.142368854614311
+    },
+    {
+      "pair": "2-3",
+      "solver": "svd",
+      "model": "refit",
+      "normalized": false,
+      "cp_err_mean": 0.28948665705239535,
+      "cp_err_std": 0.004034319053496649,
+      "cp_err_max": 0.2975552951593886,
+      "inliers": 280.0,
+      "cond(A)": 10550985.604103686
+    },
+    {
+      "pair": "2-3",
+      "solver": "svd",
+      "model": "refit",
+      "normalized": true,
+      "cp_err_mean": 0.1847462691281307,
+      "cp_err_std": 0.001628611109389357,
+      "cp_err_max": 0.18894635977770943,
+      "inliers": 281.3,
+      "cond(A)": 15.142368854614311
+    },
+    {
+      "pair": "3-4",
+      "solver": "svd",
+      "model": "4-point",
+      "normalized": false,
+      "cp_err_mean": 1.4131479142425436,
+      "cp_err_std": 0.4719193908075508,
+      "cp_err_max": 2.1461604911597507,
+      "inliers": 199.0,
+      "cond(A)": 8170586.375986875
+    },
+    {
+      "pair": "3-4",
+      "solver": "svd",
+      "model": "4-point",
+      "normalized": true,
+      "cp_err_mean": 1.4131479142653414,
+      "cp_err_std": 0.47191939086625984,
+      "cp_err_max": 2.1461604915012207,
+      "inliers": 199.0,
+      "cond(A)": 33.76595378914398
+    },
+    {
+      "pair": "3-4",
+      "solver": "svd",
+      "model": "refit",
+      "normalized": false,
+      "cp_err_mean": 0.32790269410672696,
+      "cp_err_std": 0.001244887039557513,
+      "cp_err_max": 0.32831765645324607,
+      "inliers": 195.9,
+      "cond(A)": 8170586.375986875
+    },
+    {
+      "pair": "3-4",
+      "solver": "svd",
+      "model": "refit",
+      "normalized": true,
+      "cp_err_mean": 0.29092188774905103,
+      "cp_err_std": 0.00414401480918154,
+      "cp_err_max": 0.2929938951536418,
+      "inliers": 196.2,
+      "cond(A)": 33.76595378914398
+    },
+    {
+      "pair": "4-5",
+      "solver": "svd",
+      "model": "4-point",
+      "normalized": false,
+      "cp_err_mean": 0.45869709467395114,
+      "cp_err_std": 0.1758845123296197,
+      "cp_err_max": 0.7650838433993807,
+      "inliers": 134.0,
+      "cond(A)": 4223421.208738196
+    },
+    {
+      "pair": "4-5",
+      "solver": "svd",
+      "model": "4-point",
+      "normalized": true,
+      "cp_err_mean": 0.4586970946007181,
+      "cp_err_std": 0.1758845122823943,
+      "cp_err_max": 0.7650838434399173,
+      "inliers": 134.0,
+      "cond(A)": 15.96043492225207
+    },
+    {
+      "pair": "4-5",
+      "solver": "svd",
+      "model": "refit",
+      "normalized": false,
+      "cp_err_mean": 0.2764350412467767,
+      "cp_err_std": 5.551115123125783e-17,
+      "cp_err_max": 0.27643504124677665,
+      "inliers": 133.0,
+      "cond(A)": 4223421.208738196
+    },
+    {
+      "pair": "4-5",
+      "solver": "svd",
+      "model": "refit",
+      "normalized": true,
+      "cp_err_mean": 0.2724680683730881,
+      "cp_err_std": 0.0,
+      "cp_err_max": 0.2724680683730881,
+      "inliers": 133.0,
+      "cond(A)": 15.96043492225207
+    }
+  ],
+  "summary": [
+    {
+      "solver": "svd",
+      "model": "4-point",
+      "normalized": false,
+      "cp_err_mean": 0.8221145763597132,
+      "cp_err_std_over_runs": 0.30320184784854026,
+      "worst_pair": "3-4",
+      "median_cond(A)": 8590153.909997517
+    },
+    {
+      "solver": "svd",
+      "model": "4-point",
+      "normalized": true,
+      "cp_err_mean": 0.8221145764746153,
+      "cp_err_std_over_runs": 0.30320184791844734,
+      "worst_pair": "3-4",
+      "median_cond(A)": 33.76595378914398
+    },
+    {
+      "solver": "svd",
+      "model": "refit",
+      "normalized": false,
+      "cp_err_mean": 0.24195492386498912,
+      "cp_err_std_over_runs": 0.003017743247548798,
+      "worst_pair": "3-4",
+      "median_cond(A)": 8590153.909997517
+    },
+    {
+      "solver": "svd",
+      "model": "refit",
+      "normalized": true,
+      "cp_err_mean": 0.2052768832075167,
+      "cp_err_std_over_runs": 0.003060059624857113,
+      "worst_pair": "3-4",
+      "median_cond(A)": 33.76595378914398
+    }
+  ],
+  "runs": 10,
+  "iters": 1000,
+  "tau": 3.0,
+  "ratio": 0.75
+}

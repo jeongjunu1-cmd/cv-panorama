@@ -1,0 +1,13 @@
+__pycache__/
+cache/
+results_synthetic/*
+!results_synthetic/e3/
+tests/synth_frames/
+# original videos data/set1.mov and data/set2.mov (each < 100 MB) ARE committed; skip any other video
+data/*.mp4
+data/*_h264.mp4
+# course material (the report PDF itself may be committed)
+Computer Vision - Term Project.pdf
+data/old/
+results_old/
+data/preview/

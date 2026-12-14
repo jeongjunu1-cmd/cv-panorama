@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>컴퓨터비전 기말 프로젝트 보고서 — 스마트폰 영상으로 만드는 파노라마</title>
+<style>
+  @page { size: A4; margin: 15mm 14mm 15mm 14mm; }
+  body { font-family: "Malgun Gothic", "맑은 고딕", sans-serif; font-size: 9.3pt; line-height: 1.45; color: #000; }
+  h1 { font-size: 14pt; margin: 0 0 2px 0; text-align: center; }
+  .sub { text-align: center; margin-bottom: 8px; font-size: 9pt; }
+  h2 { font-size: 11.5pt; margin: 12px 0 4px 0; }
+  h3 { font-size: 10pt; margin: 8px 0 2px 0; }
+  p { margin: 2px 0 5px 0; text-align: justify; }
+  ul, ol { margin: 2px 0 5px 0; padding-left: 18px; }
+  table { border-collapse: collapse; margin: 3px 0 6px 0; font-size: 8.4pt; }
+  th, td { border: 1px solid #000; padding: 1px 5px; text-align: right; }
+  th { font-weight: bold; }
+  td.l, th.l { text-align: left; }
+  figure { margin: 3px 0 6px 0; text-align: center; }
+  figure img { max-width: 100%; }
+  figcaption { font-size: 8.3pt; }
+  .row { display: flex; gap: 8px; align-items: flex-start; }
+  .row > * { flex: 1; }
+  .small { font-size: 8.4pt; }
+  code { font-family: Consolas, monospace; font-size: 8.5pt; }
+  table, .row, figure { break-inside: avoid; page-break-inside: avoid; }
+  h3 { break-after: avoid; page-break-after: avoid; }
+</style>
+</head>
+<body>
+
+<h1>스마트폰 영상으로 만드는 파노라마</h1>
+<div class="sub">2026-2 컴퓨터비전 기말 프로젝트 보고서<br>코드·데이터: GitHub 저장소(제출란 링크). 보고서의 모든 수치는 <code>python run.py --&lt;플래그&gt;</code>로 생성되며 <code>results/&lt;플래그&gt;/</code>에 저장되어 있다.</div>
+
+<h2>1. 촬영 설정과 데이터</h2>
+<table>
+<tr><th class="l">기기·렌즈</th><td class="l">iPhone SE (3세대), 기본(1×) 카메라, 가로 촬영, 기본 카메라 앱의 비디오 모드 (내장 파노라마 사용 안 함)</td></tr>
+<tr><th class="l">포맷</th><td class="l">4K 3840×2160, 30 fps 설정 (파일상 29.64 fps), HEVC(고효율성)</td></tr>
+<tr><th class="l">노출·초점</th><td class="l">AE/AF 잠금 사용 (녹화 전 화면을 길게 누름). Set 1 영상 전체의 밝기 변화 +2.7 % (잠금 없이 찍었던 이전 영상은 +14 %)</td></tr>
+<tr><th class="l">손떨림 보정</th><td class="l">켜짐(기본값). 기본 카메라 앱에서 끄는 설정을 찾지 못해 켠 상태로 촬영했다.</td></tr>
+<tr><th class="l">Set 1 (회전)</th><td class="l"><code>data/set1.mov</code> (IMG_8379), 16.2초. 한자리에서 한 방향으로 손으로 돌림(렌즈 중심이 회전축은 아님). <code>extract_frames.py</code> 결과: 회전각 65.6°, 회전 속도 중앙값 4.12°/s, 상위 10 % 4.77°/s, 최대 6.02°/s, 480/480 프레임 선명, 경고 없음. 4프레임 추출(원본 프레임 5, 195, 363, 475; overlap 0.6)</td></tr>
+<tr><th class="l">Set 2 (시차)</th><td class="l"><code>data/set2.mov</code> (IMG_8378), 17.1초. 같은 장면을 옆으로 약 4걸음(걸음 수로 어림해 약 2–2.5 m) 걸으며 촬영, 1 m 이내의 난간이 화면 아래쪽에 보임. 3프레임 추출(원본 프레임 2, 386, 500), 경고 없음</td></tr>
+<tr><th class="l">프레임</th><td class="l">긴 변 1280 px(1280×720). <code>data/set*_frames/</code>에 <code>summary.json</code>, <code>manifest.csv</code>와 함께 저장</td></tr>
+<tr><th class="l">체크포인트</th><td class="l">인접 쌍마다 5점을 직접 고름(창문·간판·옥상 모서리를 확대해서 <code>mark_points.py</code>로 클릭). <code>data/checkpoints_set1.json</code>(3쌍), <code>data/checkpoints_set2.json</code>(2쌍)</td></tr>
+<tr><th class="l">화각 추정</th><td class="l">추출 스크립트는 픽셀 이동을 각도로 바꾸기 위해 수평 화각이 필요하다. 카메라가 회전만 하면 K⁻¹HK가 회전행렬이 되므로, Set 1의 쌍들에서 |K⁻¹HK − R*|<sub>F</sub>를 가장 작게 만드는 화각을 찾았다. 60°에서 0.0053으로 최소였다(70°: 0.108, 50°: 0.122). 이후 모든 실행은 <code>--hfov 60</code>을 사용했다.</td></tr>
+</table>
+
+<h2>2. 파이프라인 개요</h2>
+<table class="small">
+<tr><th class="l">단계</th><th class="l">구현 (NumPy, 단계마다 함수 하나)</th></tr>
+<tr><td class="l">검출</td><td class="l"><b>Harris</b> (<code>features.detect_harris</code>): Sobel 기울기, 가우시안 창 σ<sub>i</sub>=2, R = det − 0.05·tr², 3×3 비최대 억제, 단일 스케일. <b>SIFT</b> (<code>ScaleSpace</code>, <code>detect_sift</code>): 옥타브당 3구간, σ₀ = 1.6인 가우시안 스케일 공간(옥타브는 들어가는 만큼, 최소 2개), DoG, 26-이웃 극값, 대비 임계값 0.015</td></tr>
+<tr><td class="l">기술자</td><td class="l"><code>assign_orientations</code>: 36-bin 기울기 히스토그램으로 주 방향 결정. <code>describe</code>: 그 방향으로 돌린 창에서 4×4 셀 × 8 bin = 128차원, 단위 길이로 정규화. 강의 버전은 <code>SiftConfig()</code>이고, 최종 버전은 E1b에서 고른 개선 6개(<code>desc_scale, ori_interp, multi_ori, trilinear, upsample, rootsift</code>)를 켠 것이다.</td></tr>
+<tr><td class="l">매칭</td><td class="l"><code>match.match</code>: 유클리드 거리 최근접 이웃 + ratio test d₁/d₂ &lt; 0.75</td></tr>
+<tr><td class="l">호모그래피</td><td class="l"><code>homography.dlt</code>: A h = 0을 SVD로 풀고(가장 작은 특이값의 오른쪽 특이벡터), Hartley 좌표 정규화 적용. <code>ransac</code>: 1000회 반복, τ = 3 px(전달 오차), 일직선 표본은 제외, 마지막에 inlier 전체로 다시 피팅(3회)</td></tr>
+<tr><td class="l">체이닝</td><td class="l"><code>chain.chain</code>: 쌍별 H를 곱해 모든 프레임을 기준 프레임으로 보냄. 기준 프레임은 모든 프레임 중 가장 큰 면적 늘어남을 최소로 만드는 프레임(<code>--ref best</code>, Set 1에서는 0–3 중 1번)</td></tr>
+<tr><td class="l">워핑</td><td class="l"><code>warp.inverse_warp</code> + 쌍선형 보간(기본값). E5 비교용으로 <code>forward_warp</code>(nearest, 쌍선형 splatting)</td></tr>
+<tr><td class="l">블렌딩</td><td class="l"><code>blend.composite</code>: I = α·I₁ + (1−α)·I₂. α는 겹침 영역 가운데를 중심으로 한 띠에서 1에서 0으로 선형 감소(회전 방향을 따라 행 또는 열 단위). 기본값은 겹침 전체</td></tr>
+</table>
+<p>라이브러리는 이미지 읽기/쓰기(OpenCV의 imdecode/imencode), BGR→회색 변환, 그림 그리기, <code>numpy.linalg</code>(SVD)에만 사용했다. <code>cv2.findHomography</code>, <code>warpPerspective</code> 같은 함수는 쓰지 않았다.</p>
+
+<figure><img src="../results/pano/panorama.jpg" style="width:96%"><figcaption>그림 1. Set 1 최종 파노라마 (4프레임, 기준 프레임 1, 역방향 쌍선형 워핑, 겹침 전체 블렌딩, 5499×2238 px). 쌍별 inlier 비율 0.85 / 0.84 / 0.92, 체크포인트 오차 4.2 / 3.7 / 3.7 px.</figcaption></figure>
+
+<h2>3. 비교 실험</h2>
+<p class="small">예측은 2026-12-14, 실험을 돌리기 전에 작성했다(<code>PREDICTIONS.md</code>). 아래에는 요약해서 옮겼다. 실제 인접 쌍에서 "맞는 매칭"은 기준 호모그래피(RANSAC 2000회 + refit)와 3 px 안에서 일치하는 매칭을 뜻하며, 진짜 정답은 아니다. 처음에는 클릭한 5점으로 구한 DLT를 정답으로 썼는데, 너무 부정확해서 바꿨다(5절). 기준 호모그래피의 체크포인트 오차는 4.2 / 3.7 / 3.7 px이다. 축소본과 회전본은 대응 관계를 정확히 알기 때문에 <code>test_pairs.py</code>로 채점했다(허용 2 px).</p>
+
+<h3>E1a — Harris(고정 스케일) vs SIFT 검출기, 기술자는 동일</h3>
+<p><b>예측:</b> SIFT가 맞는 매칭이 더 많고, 축소본에서는 Harris가 급격히 줄어든다. Harris는 창 크기가 하나로 고정돼 있고 SIFT는 스케일을 탐색하기 때문이다. → <b>적중</b></p>
+<div class="row">
+<div>
+<table>
+<tr><th class="l">쌍</th><th>Harris 맞음 / 정밀도</th><th>SIFT 맞음 / 정밀도</th></tr>
+<tr><td class="l">0-1</td><td>852 / 0.87</td><td>2003 / 0.79</td></tr>
+<tr><td class="l">1-2</td><td>784 / 0.77</td><td>2405 / 0.78</td></tr>
+<tr><td class="l">2-3</td><td>881 / 0.92</td><td>2978 / 0.88</td></tr>
+<tr><td class="l">프레임2 ÷1.5</td><td>111 / 0.55</td><td>3806 / 0.89</td></tr>
+<tr><td class="l">프레임2 ÷2</td><td>19 / 0.12</td><td>2361 / 0.85</td></tr>
+<tr><td class="l">프레임2 ÷3</td><td>3 / 0.02</td><td>1188 / 0.77</td></tr>
+</table>
+</div>
+<figure style="flex:1.5"><img src="../results/e1a/e1a.png"><figcaption>그림 2. E1a 맞는 매칭 수와 정밀도</figcaption></figure>
+</div>
+<p><b>해석.</b> 스케일이 같은 인접 프레임에서는 두 검출기 모두 잘 작동했다. SIFT는 모든 스케일에서 블롭을 찾고, 최종 버전에서는 2배로 키운 영상에서도 찾기 때문에 맞는 매칭이 2.3–3.4배 많았다. 정밀도는 오히려 Harris가 약간 높았다. Harris는 강한 코너 위주로 남고 SIFT는 약하고 애매한 블롭까지 남기 때문으로 보이지만, 따로 확인하지는 않았다. 축소본에서는 Harris가 무너졌다(111 → 19 → 3). 고정된 창으로 보는 코너는 영상이 줄어들면 다른 주변 영역을 보게 되고, 기술자 창도 같이 줄어들지 않기 때문으로 생각된다. SIFT는 ÷3에서도 1188개가 맞았다. SIFT는 검출기가 각 블롭의 반응이 가장 큰 스케일을 고르고 기술자 창도 그 스케일을 따라가도록 설계되어 있고, 이 결과는 그 설계와 맞는다. 기준 호모그래피를 SIFT로 구했으므로 SIFT에 유리할 수 있지만, 인접 쌍에서 Harris의 정밀도가 더 높게 나온 것을 보면 그 편향은 크지 않다.</p>
+
+<h3>E1b — 강의 SIFT 개선</h3>
+<p><b>예측:</b> 회전본은 90°가 가장 잘 맞고 15°가 가장 안 맞는다(90°는 픽셀 격자만 바뀌고, 15°는 10° 방향 bin의 절반이다). 강의 버전은 회전보다 축소에 약하다(16×16 창이 키포인트 스케일을 따라가지 않음). 그래서 첫 개선은 스케일에 비례하는 창이다. → <b>세 가지 모두 적중</b></p>
+<figure><img src="../results/e1b/e1b.png" style="width:86%"><figcaption>그림 3. E1b: 개선을 하나씩 추가할 때 테스트 사본별 맞는 매칭(왼쪽), 최종 버전에서 하나씩 뺐을 때의 총 맞는 매칭(오른쪽)</figcaption></figure>
+<table class="small">
+<tr><th class="l">단계</th><th>÷1.5</th><th>÷2</th><th>÷3</th><th>15°</th><th>30°</th><th>90°</th><th>합계</th><th>정밀도</th><th class="l">추가한 이유가 된 실패 (출처)</th></tr>
+<tr><td class="l">강의 SIFT</td><td>99</td><td>660</td><td>48</td><td>412</td><td>1172</td><td>1205</td><td>3596</td><td>0.700</td><td class="l">—</td></tr>
+<tr><td class="l">+ desc_scale</td><td>705</td><td>696</td><td>284</td><td>721</td><td>1226</td><td>1186</td><td>4818</td><td>0.817</td><td class="l">÷1.5, ÷3 실패, ÷2는 성공: 창 크기 고정 (Lowe 2004 §6.1)</td></tr>
+<tr><td class="l">+ ori_interp</td><td>911</td><td>719</td><td>385</td><td>1247</td><td>1357</td><td>1295</td><td>5914</td><td>0.836</td><td class="l">15° 최악: 방향이 10° bin에 걸림 (Lowe §5)</td></tr>
+<tr><td class="l">+ multi_ori</td><td>1123</td><td>928</td><td>486</td><td>1564</td><td>1659</td><td>1544</td><td>7304</td><td>0.843</td><td class="l">비슷한 두 봉우리 중 틀린 쪽 선택 (Lowe §5)</td></tr>
+<tr><td class="l">+ desc_gauss</td><td>1123</td><td>920</td><td>485</td><td>1542</td><td>1667</td><td>1551</td><td>7288</td><td>0.831</td><td class="l">창 가장자리 기울기 불안정 (Lowe §6.1). 효과 없음</td></tr>
+<tr><td class="l">+ trilinear</td><td>1181</td><td>952</td><td>510</td><td>1760</td><td>1732</td><td>1545</td><td>7680</td><td>0.844</td><td class="l">bin 경계에서 값이 튐 (Lowe §6.1)</td></tr>
+<tr><td class="l">+ clip 0.2</td><td>1171</td><td>953</td><td>502</td><td>1799</td><td>1726</td><td>1546</td><td>7697</td><td>0.848</td><td class="l">큰 기울기 몇 개가 지배 (Lowe §6.1). 잡음 수준</td></tr>
+<tr><td class="l">+ subpixel</td><td>1076</td><td>772</td><td>425</td><td>1686</td><td>1579</td><td>1237</td><td>6775</td><td>0.907</td><td class="l">정수 위치 (Brown &amp; Lowe 2002). 정밀도↑, 맞는 수↓</td></tr>
+<tr><td class="l">+ edge r=10</td><td>882</td><td>640</td><td>334</td><td>1405</td><td>1302</td><td>967</td><td>5530</td><td>0.915</td><td class="l">엣지 반응 (Lowe §4.1). 정밀도↑, 맞는 수↓</td></tr>
+<tr><td class="l">+ upsample</td><td>2420</td><td>1581</td><td>785</td><td>3335</td><td>3238</td><td>2911</td><td>14270</td><td>0.919</td><td class="l">작은 스케일 키포인트 부족 (Lowe §3.3)</td></tr>
+<tr><td class="l">+ RootSIFT</td><td>2439</td><td>1589</td><td>791</td><td>3382</td><td>3268</td><td>2916</td><td>14385</td><td>0.934</td><td class="l">큰 bin이 거리를 지배 (Arandjelović &amp; Zisserman 2012)</td></tr>
+</table>
+<table class="small">
+<tr><th class="l">최종 버전(6개)에서 하나씩 제거</th><th>최종</th><th>− desc_scale</th><th>− ori_interp</th><th>− multi_ori</th><th>− trilinear</th><th>− upsample</th><th>− RootSIFT</th></tr>
+<tr><td class="l">맞는 매칭 합계 / 정밀도</td><td>23440 / 0.910</td><td>17908 / 0.829</td><td>21823 / 0.899</td><td>19599 / 0.905</td><td>22259 / 0.934</td><td>7761 / 0.869</td><td>22680 / 0.892</td></tr>
+</table>
+<p><b>해석.</b> 강의 버전은 ÷2에서 660개가 맞았지만 ÷1.5에서는 99개, ÷3에서는 48개뿐이었다. ÷2에서는 키포인트가 정확히 한 옥타브 아래로 옮겨 가서, 고정된 16×16 창이 같은 장면 영역을 덮는다. ÷1.5와 ÷3에서는 다른 레벨로 가기 때문에 그렇지 않다. 창이 σ를 따라가게 하자 바로 이 문제가 해결됐다(÷1.5에서 99 → 705). 회전도 예측대로 90°(1205) &gt; 30°(1172) ≫ 15°(412)였고, 방향 봉우리 보간이 15°를 가장 크게 개선했다(721 → 1247).</p>
+<p>최종 개선 세트는 이 6개 사본에서 맞는 매칭이 가장 많아지도록 골랐다. 정밀도(0.910)는 모든 개선을 켠 버전보다 약간 낮다. 위 표의 증가분은 추가 순서에 따라 달라지므로, 각 개선을 남긴 근거는 제거 실험(ablation)이다. 남긴 개선은 모두 빼면 매칭이 줄었고, 가장 크게 줄어든 것은 upsample(−15679)과 desc_scale(−5532)이었다. trilinear를 빼면 정밀도는 0.934로 오르지만 1181개를 잃는다. 제외한 개선은 다음과 같다. desc_gauss(−16)와 clip(+17)은 실행 간 잡음보다 변화가 작았다. subpixel과 edge는 정밀도를 0.848에서 0.915로 올렸지만 맞는 매칭 2167개를 없앴고, 틀린 매칭은 어차피 RANSAC이 걸러낸다.</p>
+
+<h3>E2 — Ratio test (off / 0.6 / 0.75 / 0.9), Set 1 세 쌍 평균</h3>
+<p><b>예측:</b> 기준이 엄격할수록 매칭 수는 줄고, inlier 비율은 오르고, 필요한 RANSAC 반복 수는 준다. 틀린 매칭은 d₁/d₂가 1에 가깝고, N = log(1−p)/log(1−w⁴)는 w가 커지면 빠르게 줄기 때문이다. → <b>적중</b></p>
+<div class="row">
+<table>
+<tr><th class="l">ratio</th><th>매칭</th><th>inlier</th><th>inlier 비율 w</th><th>N (p=0.99)</th><th>최고의 95 % 도달 반복</th><th>체크포인트 오차</th></tr>
+<tr><td class="l">off</td><td>9654</td><td>2996</td><td>0.310</td><td>514</td><td>384</td><td>3.89</td></tr>
+<tr><td class="l">0.9</td><td>4396</td><td>2761</td><td>0.626</td><td>37</td><td>249</td><td>3.88</td></tr>
+<tr><td class="l">0.75</td><td>2617</td><td>2284</td><td>0.869</td><td>7</td><td>101</td><td>3.89</td></tr>
+<tr><td class="l">0.6</td><td>1781</td><td>1671</td><td>0.935</td><td>4</td><td>57</td><td>3.89</td></tr>
+</table>
+<figure style="flex:1.3"><img src="../results/e2/e2.png"><figcaption>그림 4. 맞는/틀린 최근접 이웃의 d₁/d₂ 분포(점선: 임계값), 매칭·inlier 수와 w</figcaption></figure>
+</div>
+<p><b>해석.</b> 히스토그램에서 원리가 그대로 보인다. 틀린 이웃은 d₁/d₂ &gt; 0.85에 몰려 있고, 맞는 이웃은 0.2–0.9에 퍼져 있다. off에서 0.6으로 가면 inlier는 56 %가 남지만 outlier는 98 %가 사라진다. 그래서 w가 0.31에서 0.94로 오르고, 필요한 반복 수는 514에서 4로 줄었다. 최종 호모그래피의 체크포인트 오차는 임계값과 상관없이 3.88–3.89 px로 같았다. 1000회 반복이면 RANSAC이 충분히 강건하다는 뜻이고, 임계값은 정확도가 아니라 계산량을 바꾼다. 0.75는 0.6보다 inlier가 37 % 많으면서도 N = 7이면 된다. "맞는 매칭"을 RANSAC 기준으로 판정했기 때문에 그 수가 inlier 수와 거의 같게 나오는 점은 이 실험의 한계다.</p>
+
+<h3>E3 — RANSAC 4점 모델 vs inlier 전체로 refit, 정규화 유무</h3>
+<p><b>예측:</b> refit이 4점보다 정확하고, 정규화를 안 하면 오차가 커진다(A에 1, 10³, 10⁶ 단위 값이 섞임). → <b>실제 데이터에서는 차이가 보이지 않았다.</b> 합성 데이터에서는 예측대로 나왔다.</p>
+<div class="row">
+<table>
+<tr><th class="l">모델</th><th>정규화</th><th>체크포인트 오차(px)</th><th>10회 표준편차</th><th>cond(A) 중앙값</th></tr>
+<tr><td class="l">4점</td><td>X</td><td>3.802</td><td>0.207</td><td>2.85·10⁶</td></tr>
+<tr><td class="l">4점</td><td>O</td><td>3.802</td><td>0.207</td><td>107</td></tr>
+<tr><td class="l">refit</td><td>X</td><td>3.890</td><td>0.0025</td><td>2.85·10⁶</td></tr>
+<tr><td class="l">refit</td><td>O</td><td>3.889</td><td>0.0022</td><td>107</td></tr>
+<tr><th class="l" colspan="5">합성 회전 영상, 정답을 정확히 앎 (<code>run.py --synthetic --e3</code>)</th></tr>
+<tr><td class="l">4점</td><td>X / O</td><td>0.822</td><td>0.303</td><td>8.6·10⁶ / 34</td></tr>
+<tr><td class="l">refit</td><td>X</td><td>0.242</td><td>0.003</td><td>8.6·10⁶</td></tr>
+<tr><td class="l">refit</td><td>O</td><td>0.205</td><td>0.003</td><td>34</td></tr>
+</table>
+<figure style="flex:0.8"><img src="../results/e3/e3.png"><figcaption>그림 5. 쌍별 체크포인트 오차</figcaption></figure>
+</div>
+<p><b>해석.</b> 체크포인트는 손으로 찍었기 때문에 점마다 몇 px의 오차가 있다. 어떤 호모그래피든 이 클릭 정확도보다 좋아질 수는 없다. 네 가지 방법 모두 3.8–3.9 px로 이 바닥에 붙어 있고, 서로의 차이(0.1 px 이하)는 손으로 찍은 5점으로는 구분할 수 없는 크기다. 정답을 정확히 아는 합성 데이터(<code>results_synthetic/e3</code>)에서는 refit이 4배 정확했고(0.82 → 0.21 px), 정규화로 15 %가 더 좋아졌다(0.24 → 0.21 px). 강의 내용과 같은 결과다.</p>
+<p>실제 데이터에서도 refit의 장점이 하나 보였다. 결과가 약 95배 더 일정했다(표준편차 0.0022 vs 0.21 px). 4점 표본은 실행마다 바뀌고, 그 4점에는 잡음까지 그대로 맞춰지기 때문이다. 평균으로는 4점 모델이 오히려 조금 낮게 나왔지만(3.80 vs 3.89 px), 클릭 정확도 안의 차이다. 가능한 설명은 이렇다. 체크포인트가 주로 가까운 건물에 있는데, 손으로 돌린 영상(렌즈 중심 회전이 아님)에서는 깊이마다 맞는 호모그래피가 조금씩 다를 수 있고, refit은 inlier가 가장 많은 먼 아파트 면에 더 가깝게 맞춰졌을 수 있다.</p>
+<p>정규화는 cond(A)를 2.85·10⁶에서 107로 낮췄다. float64(반올림 단위 10⁻¹⁶)에서는 반올림만으로 잃는 정확도가 10⁻¹⁰ 수준이다. 과결정 refit에서 정규화의 실제 효과는 따로 있다. DLT는 대수적 오차를 최소화하는데, 픽셀 좌표 그대로면 좌표값이 큰 행이 그 오차를 지배한다. 정규화는 이 균형을 맞추고, 그것이 합성 데이터의 15 % 개선이다. 다만 이 차이는 손 클릭으로 구분할 수 있는 크기보다 훨씬 작다. 4점 모델은 정규화를 해도 결과가 같다. 점 4개면 H가 정확히 하나로 정해지기 때문이다.</p>
+
+<h3>E4 — RANSAC 반복 (20 / 100 / 500) × 임계값 τ (1 / 3 / 10 px), 각 10회</h3>
+<p><b>예측:</b> 500회가 10번 돌렸을 때 가장 안정적이고, τ를 키우면 inlier가 늘어난다. 예측을 정리하면서 AI가 "τ가 너무 크면 틀린 매칭이 들어와 정확도가 떨어진다"는 설명을 덧붙였다. → 앞의 두 가지는 <b>적중</b>. 덧붙인 설명은 틀렸고, 오히려 τ = 1 px일 때 정확도가 가장 나빴다.</p>
+<div class="row">
+<table>
+<tr><th class="l">반복</th><th>τ</th><th>inlier 평균</th><th>표준편차 (분산)</th><th>체크포인트 오차</th></tr>
+<tr><td class="l">20</td><td>1</td><td>1019</td><td>111 (13438)</td><td>3.97 ± 0.36</td></tr>
+<tr><td class="l">100</td><td>1</td><td>1097</td><td>83 (7907)</td><td>4.15 ± 0.45</td></tr>
+<tr><td class="l">500</td><td>1</td><td>1144</td><td>31 (1381)</td><td>4.09 ± 0.29</td></tr>
+<tr><td class="l">20</td><td>3</td><td>2282</td><td>3.6 (23.3)</td><td>3.90 ± 0.02</td></tr>
+<tr><td class="l">100</td><td>3</td><td>2284</td><td>2.3 (9.4)</td><td>3.89 ± 0.01</td></tr>
+<tr><td class="l">500</td><td>3</td><td>2285</td><td>0.7 (1.2)</td><td>3.89 ± 0.002</td></tr>
+<tr><td class="l">20–500</td><td>10</td><td>2394</td><td>0 (0)</td><td>3.85 ± 0</td></tr>
+</table>
+<figure style="flex:1.6"><img src="../results/e4/e4.png"><figcaption>그림 6. inlier 평균, 10회 표준편차, 체크포인트 오차</figcaption></figure>
+</div>
+<p><b>해석.</b> 예측대로 반복이 많을수록 결과가 일정했다(τ = 3에서 분산 23 → 9 → 1.2). w ≈ 0.87이면 20회만 돌려도 inlier로만 된 표본을 거의 확실히 뽑기 때문에, 평균은 거의 변하지 않았다. τ = 1 px는 이 영상에는 너무 엄격했다. inlier가 τ = 3일 때의 절반 정도(1019–1144 vs 약 2284)였고, 어떤 표본이 뽑혔는지에 따라 합의 집합이 달라졌으며(표준편차 31–111), 체크포인트 오차도 가장 컸다(3.97–4.15 px). 손으로 돌려 렌즈 중심이 회전축이 아니고 렌즈 왜곡과 롤링 셔터도 있어서 맞는 매칭도 잔차가 1 px을 넘는 경우가 많기 때문으로 보이지만, 원인을 나눠 확인하지는 않았다. τ = 10에서는 10번 모두 같은 집합으로 수렴했고(표준편차 0) 오차도 가장 낮았다(3.85 px). ratio test 0.75를 거친 뒤 남은 틀린 매칭이 대부분 10 px보다 훨씬 크게 빗나가 있어서, τ를 키워도 해로운 매칭이 거의 들어오지 않은 것으로 보인다. τ가 큰 것이 해로운 경우는 살짝 빗나간 outlier가 많을 때인데(예: 반복되는 창문이 바로 옆 칸에 매칭), 이 데이터에서는 그런 영향이 결과에 드러나지 않았다.</p>
+
+<h3>E5 — 워핑: 순방향 vs 역방향, nearest vs 쌍선형 (Set 1, 기준 프레임 1)</h3>
+<p><b>예측:</b> 순방향에서만 구멍이 생기고, 가장 많이 늘어나는 끝 프레임에 가장 많다. 쌍선형 splatting이 nearest보다 구멍이 적다. → <b>적중</b></p>
+<div class="row">
+<table>
+<tr><th class="l">방법</th><th>구멍</th><th>영역 대비 %</th><th>프레임 3의 구멍</th><th>기준 대비 MAE</th></tr>
+<tr><td class="l">순방향, nearest</td><td>5,460,158</td><td>60.5</td><td>4,182,405</td><td>9.45</td></tr>
+<tr><td class="l">순방향, 쌍선형 splat</td><td>2,844,138</td><td>31.5</td><td>2,774,339</td><td>8.89</td></tr>
+<tr><td class="l">역방향, nearest</td><td>0</td><td>0</td><td>0</td><td>9.52</td></tr>
+<tr><td class="l">역방향, 쌍선형</td><td>0</td><td>0</td><td>0</td><td>8.86</td></tr>
+</table>
+<figure style="flex:1.2"><img src="../results/e5/e5.png"><figcaption>그림 7. 프레임별 구멍 수와 면적 늘어남(점선), 프레임 3 확대(구멍은 자홍색)</figcaption></figure>
+</div>
+<p><b>해석.</b> 여기서 구멍은 워핑된 프레임이 차지하는 영역 안에서 값을 받지 못한 픽셀이다. 프레임 바깥의 빈 캔버스는 세지 않았다. 순방향 워핑은 원본 픽셀 하나를 캔버스의 한 위치로 보낸다. 그래서 호모그래피가 프레임을 1배 넘게 늘리는 곳에서는 도착점 사이 간격이 1픽셀보다 커진다. 구멍 수는 면적 늘어남을 그대로 따라갔다. 기준 프레임은 0이고, 프레임 3(늘어남 5.5배)은 418만 개였다. 픽셀을 주변 4칸에 나눠 뿌리면 구멍이 절반으로 줄지만, 1픽셀보다 넓은 틈은 메우지 못한다. 역방향 워핑은 캔버스 픽셀마다 원본의 어디에서 왔는지 찾기 때문에 구멍이 생길 수 없다. 쌍선형 보간은 기준 프레임과의 오차도 가장 작았다(MAE 8.86 vs 9.52).</p>
+
+<h3>E6 — 블렌딩 띠 폭 (0 / 10 / 50 / 200 px / 겹침 전체)</h3>
+<p><b>예측:</b> 폭 0에서 이음새가 가장 잘 보이고, 띠가 넓을수록 고스트가 심해진다(이음새와 고스트의 맞교환). → <b>적중</b></p>
+<div class="row">
+<table>
+<tr><th class="l">띠 폭</th><th>이음새 지표</th><th>고스트 px</th><th>겹침 대비 %</th></tr>
+<tr><td class="l">0 (경계 자르기)</td><td>1.52</td><td>0</td><td>0</td></tr>
+<tr><td class="l">10</td><td>1.00</td><td>978</td><td>0.04</td></tr>
+<tr><td class="l">50</td><td>0.94</td><td>5,997</td><td>0.27</td></tr>
+<tr><td class="l">200</td><td>0.93</td><td>22,286</td><td>1.00</td></tr>
+<tr><td class="l">겹침 전체</td><td>0.93</td><td>99,965</td><td>4.48</td></tr>
+</table>
+<figure style="flex:2"><img src="../results/e6/e6.png"><figcaption>그림 8. 띠 폭별 같은 이음새 부분</figcaption></figure>
+</div>
+<p class="small">이음새 지표: 합성 영상에서 띠 중심선을 가로지르는 회색값 변화를, 두 입력 영상의 같은 위치 변화로 나눈 값. 1 근처면 단차가 안 보이고, 1.52면 단차가 보인다. 고스트 px: 두 프레임이 함께 섞이는 곳(0.05 &lt; α &lt; 0.95)에서 두 값이 회색 25단계 넘게 다른 픽셀. 어긋난 구조가 두 번 보이는 곳이다.</p>
+<p><b>해석.</b> 경계를 자르면 합성 영상의 값이 경계선에서 자연스러운 변화의 1.5배로 튄다. 남아 있는 작은 정렬 오차와 노출·주변 감광 차이(겹침 영역의 평균 |I₁−I₂| = 8.3단계)가 원인으로 보인다. 10 px 띠만 써도 단차가 사라졌다. 그 이상 넓혀도 이음새 지표는 거의 그대로였고(0.94 → 0.93), 고스트는 섞이는 면적을 따라 늘었다(978 → 99,965 px). 우리 데이터에서는 50 px가 가장 좋은 절충이었다. 강의에서처럼 겹침 전체를 섞어도 여기서는 괜찮았다. 정렬이 잘 돼 있어서 고스트가 겹침의 4.5 %에 그쳤기 때문이다.</p>
+
+<h3>E7 — 프레임 간격 (5 / 15 / 30 / 60프레임마다, 원본 프레임 0–420)</h3>
+<p><b>예측:</b> 간격이 넓을수록 쌍당 inlier는 줄고, 체인에 곱하는 횟수가 줄어서 마지막 프레임의 누적 오차도 준다. → <b>절반 적중.</b> inlier는 줄었지만 오차는 변하지 않았다.</p>
+<div class="row">
+<table>
+<tr><th class="l">간격</th><th>쌍 수</th><th>inlier 평균 / 최소</th><th>마지막 프레임 오차</th><th>체인 yaw</th></tr>
+<tr><td class="l">5</td><td>84</td><td>5665 / 5094</td><td>0.35° (6.8 px)</td><td>61.88°</td></tr>
+<tr><td class="l">15</td><td>28</td><td>5192 / 4650</td><td>0.36° (6.9 px)</td><td>61.99°</td></tr>
+<tr><td class="l">30</td><td>14</td><td>4771 / 4155</td><td>0.42° (8.1 px)</td><td>61.93°</td></tr>
+<tr><td class="l">60</td><td>7</td><td>3845 / 3367</td><td>0.37° (7.2 px)</td><td>62.09°</td></tr>
+</table>
+<figure style="flex:1.4"><img src="../results/e7/e7.png"><figcaption>그림 9. 회전 구간별 쌍당 inlier, 420번 프레임의 누적 오차</figcaption></figure>
+</div>
+<p><b>해석.</b> 마지막 프레임의 정답이 없어서, 체인으로 곱한 H<sub>420→0</sub>가 순수 회전에서 얼마나 벗어나는지를 쟀다. K⁻¹HK(화각 60°)에 가장 가까운 회전 R*를 구하고, 영상 전체에서 H와 K R* K⁻¹이 만드는 광선 사이의 평균 각도를 보고했다. 예측대로 간격이 넓을수록 inlier가 줄었다(겹침이 적고 시점 차이가 큼). 그래도 60프레임 간격에서도 실패한 쌍은 없었다(최소 3367개). 누적 오차는 곱하는 횟수가 7번이든 84번이든 0.35–0.42°였고, 전체 yaw도 61.88–62.09°로 0.21° 범위 안이었다. 쌍마다 inlier가 수천 개라서 쌍별 무작위 오차가 작고, 그래서 84번 곱해도 눈에 띄게 쌓이지 않은 것으로 보인다. 남은 0.35–0.42°는 간격과 상관없이 비슷하므로 체계적인 오차일 가능성이 크다. 손으로 든 카메라는 회전하면서 조금 이동도 하고 렌즈에도 약간의 왜곡이 있는데, 이런 회전 모델과의 차이는 회전을 몇 번에 나누든 비슷하게 남는다.</p>
+
+<h3>E8 — 기준 프레임: 첫 프레임 vs 가운데 (그리고 선택한 best)</h3>
+<p><b>예측:</b> 첫 프레임을 기준으로 하면 마지막 프레임이 엄청나게 늘어나고 캔버스가 커진다. 61° + 30° ≈ 90°라서 지평선까지 갈 수도 있다. → <b>가장 극단적인 형태로 적중</b></p>
+<div class="row">
+<table>
+<tr><th class="l">기준</th><th>프레임 0 늘어남</th><th>프레임 3 늘어남</th><th>캔버스</th></tr>
+<tr><td class="l">첫 프레임 (0)</td><td>1</td><td>∞ (지평선 도달)</td><td>∞</td></tr>
+<tr><td class="l">가운데 (0–3 중 2)</td><td>23.98</td><td>1.24</td><td>9812×4821 (47.3 Mpx)</td></tr>
+<tr><td class="l">best (1)</td><td>1.65</td><td>5.51</td><td>5499×2238 (12.3 Mpx)</td></tr>
+</table>
+<figure style="flex:1"><img src="../results/e8/pano_ref_middle.jpg" style="width:80%"><figcaption>그림 10. 가운데 인덱스를 기준으로 한 미리보기: 프레임 0이 24배 늘어남</figcaption></figure>
+</div>
+<p><b>해석.</b> 기준 영상 평면에서 광축과 θ만큼 떨어진 광선은 x = f·tan θ에 찍히고, 프레임 면적은 대략 1/cos³θ로 커진다. 첫 프레임을 기준으로 하면 프레임 3의 먼 가장자리는 약 66° + 30° &gt; 90°, 즉 카메라 뒤쪽이 된다. 그래서 그 프레임의 일부가 무한대로 투영되고 캔버스 크기가 유한하지 않다. 가운데 <i>인덱스</i>(프레임 2)는 회전의 가운데가 아니다. 프레임을 같은 각도 간격이 아니라 겹침 비율로 골랐기 때문이다. 그 결과 프레임 0이 24배 늘어나고 캔버스가 47 Mpx가 됐다. 가장 큰 늘어남을 최소로 만드는 프레임(프레임 1)을 고르면 5.5배, 12.3 Mpx로 줄었다.</p>
+
+<h3>E9 — 시차: Set 2에 같은 파이프라인 적용</h3>
+<p><b>예측:</b> 가까운 난간은 어긋나고 먼 건물은 맞는다. 카메라가 t만큼 이동하면 깊이 Z인 점은 약 f·t/Z 픽셀 움직이므로, 호모그래피 하나로는 모든 깊이를 맞출 수 없다. → <b>적중.</b> 다만 예상보다 깊이 층이 더 많았다.</p>
+<div class="row">
+<figure style="flex:1.45"><img src="../results/e9/pair_0-1.png"><figcaption>그림 11. Set 2 쌍 0-1: 주 호모그래피 H1의 inlier(초록), outlier에 다시 맞춘 두 번째 호모그래피의 inlier(하늘색), outlier(빨강), 잔차 |H1 p − q|</figcaption></figure>
+<figure style="flex:1"><img src="../results/e9/pano_set2.jpg"><figcaption>그림 12. Set 2 파노라마: 아파트 면은 맞고 난간·옥상은 두 겹으로 보이거나 찢어짐</figcaption></figure>
+</div>
+<table class="small">
+<tr><th class="l">쌍</th><th>매칭</th><th>H1 inlier (비율)</th><th>outlier 중 H2 inlier</th><th>잔차 중앙값</th><th>평균 이동량: inlier / outlier</th><th>체크포인트 오차</th></tr>
+<tr><td class="l">0-1</td><td>2386</td><td>1207 (0.51)</td><td>381</td><td>2.7 px</td><td>148 / 177 px</td><td>39.6 px</td></tr>
+<tr><td class="l">1-2</td><td>2179</td><td>1264 (0.58)</td><td>463</td><td>2.5 px</td><td>262 / 259 px</td><td>7.6 px</td></tr>
+</table>
+<p><b>해석.</b> inlier 비율이 Set 1의 0.84–0.92에서 0.51–0.58로 떨어졌다. RANSAC은 가장 큰 일관된 집단인 먼 아파트 면에 H1을 맞췄고, 그 잔차는 거의 0이다. 중간 거리의 옥상들은 두 번째 평면을 이루고(H2가 남은 매칭 중 381개를 설명), 가까운 회색 건물과 난간의 매칭은 H1에서 잔차가 큰 outlier로 남았다(그림 11). 매칭이 깊이에 따라 몇 개의 집단으로 나뉜 것으로 보인다. 쌍 0-1의 체크포인트는 주로 가까운 건물에 찍혀 있어서 오차가 39.6 px로 나왔다. 파노라마는 아파트 면에서는 맞고, 난간과 옥상 모서리는 두 겹으로 보인다.</p>
+
+<h2>4. 결과 분석과 논의</h2>
+<p><b>각 단계에서 가장 잘 된 선택과 그 이유.</b> 검출은 Harris보다 최종 SIFT(개선 6개)가 나았다. 한 번 회전하는 영상 안에서도 스케일 불변성이 중요했고, 가장 크게 기여한 것은 upsample이었다. ratio는 0.75가 좋았다. 0.6과 정확도는 같으면서 inlier가 37 % 많고, N = 7이면 된다. 호모그래피는 정규화 DLT + refit이 좋았다. 손으로 찍은 점으로는 정확도 차이가 보이지 않았지만, 결과가 약 95배 일정했고 정답을 아는 경우에는 4배 정확했다. RANSAC은 500회 이상, τ = 3–10 px가 좋았고, 이 영상에는 τ = 1 px가 너무 엄격했다. 워핑은 역방향 + 쌍선형이 구멍이 없고 오차도 가장 낮았다. 블렌딩은 50 px 띠가 이음새 단차를 없애면서 고스트는 겹침 전체보다 17배 적었다. 기준 프레임은 가장 큰 늘어남을 최소로 하는 프레임이 좋았다.</p>
+<p><b>강의 내용과 다르게 나온 결과와 그 이유.</b></p>
+<ol>
+<li>정규화와 refit의 효과가 실제 데이터에서는 보이지 않았다. 평가에 쓴 손 클릭 5점(약 3–4 px)으로는 1픽셀 이하의 차이를 구분할 수 없고, float64는 cond(A) ≈ 10⁶ 정도는 견딘다. 정답을 아는 합성 실험에서는 강의대로 나왔다(refit 4배, 정규화 15 %).</li>
+<li>호모그래피를 84번 곱해도 오차가 쌓이지 않았다(7번 0.37°, 84번 0.35°). 쌍마다 inlier가 수천 개라 쌍별 오차가 작고, 남은 오차는 주로 회전 모델과의 체계적인 차이로 보인다.</li>
+<li>시험한 범위(1–10 px)에서는 τ가 큰 것보다 작은 것이 문제였다. ratio test 뒤에 남은 outlier가 대부분 크게 빗나가 있고, inlier 잡음이 1 px을 넘는 경우가 많았기 때문으로 보인다.</li>
+<li>같은 스케일의 프레임 사이에서는 Harris가 SIFT보다 정밀도가 약간 높았다. 수는 적지만 더 강한 코너 위주로 남기 때문으로 보인다.</li>
+</ol>
+<p><b>강의에서 다루지 않았지만 필요했던 것 (E1b 개선 제외)</b></p>
+<table class="small">
+<tr><th class="l">코드</th><th class="l">관찰한 증상</th><th class="l">추가한 것 (배운 곳)</th><th class="l">제거하면</th></tr>
+<tr><td class="l">기준 프레임 선택 (<code>best_reference</code>)</td><td class="l">첫 프레임 기준: 캔버스 무한대. 가운데 인덱스: 프레임 0이 24배 늘어남</td><td class="l">가장 큰 면적 늘어남을 최소로 하는 프레임 선택 (x = f·tan θ를 직접 분석, Szeliski 8장)</td><td class="l">E8: 캔버스 ∞ 또는 47.3 Mpx (선택 시 12.3 Mpx)</td></tr>
+<tr><td class="l">카메라 뒤로 가는 점 (<code>apply</code>, <code>canvas</code>)</td><td class="l">90°를 넘는 프레임은 w ≤ 0으로 투영되어 뒤집힌 영상과 잘못된 경계 상자가 나옴</td><td class="l">w ≤ 0을 무효로 표시, 프레임 테두리를 촘촘히 샘플링, 지평선에 닿는 프레임은 ∞로 보고, 캔버스 한 변 상한 (직접 분석)</td><td class="l">E8 첫 프레임 파노라마가 무한대로 보고되지 않고 엉뚱하게 감겨 나옴</td></tr>
+<tr><td class="l">"맞는 매칭" 기준 H (E1a, E2)</td><td class="l">클릭한 5점으로 구한 DLT가 데이터와 3–9 px(최대 56 px) 어긋나 정밀도가 0.15로 나옴</td><td class="l">RANSAC 2000회 + refit으로 기준 H를 만들고 체크포인트로 검증</td><td class="l">정밀도 값이 의미 없음</td></tr>
+<tr><td class="l">화각 추정 (E7, 프레임 추출)</td><td class="l">화각을 70°로 가정하면 회전각 65°, 60°면 55°: 촬영 조건 판정이 f에 달려 있음</td><td class="l">K⁻¹HK를 회전행렬에 가장 가깝게 만드는 화각 (순수 회전이면 H = K R K⁻¹; Hartley &amp; Zisserman 8.4절)</td><td class="l">회전각과 E7 광선 오차가 틀림 (편차 70°에서 0.108, 60°에서 0.0053)</td></tr>
+<tr><td class="l">한글 경로 이미지 입출력</td><td class="l"><code>cv2.imwrite</code>가 "바탕 화면" 경로에서 에러 없이 프레임을 저장하지 못함</td><td class="l">NumPy 버퍼로 인코딩/디코딩, 추출 스크립트는 상대 경로로 실행</td><td class="l">E7에서 프레임을 찾지 못함</td></tr>
+</table>
+<p><b>Set 2가 실패하는 이유.</b> 호모그래피가 두 시점을 정확히 연결하는 경우는 두 가지뿐이다. 카메라가 광학 중심을 축으로 회전만 하거나, 모든 점이 한 평면 위에 있어야 한다. 옆으로 약 2.5 m 걸으면 카메라가 이동(t)하고, 깊이 Z인 점은 약 f·t/Z만큼 움직인다. 화각 60°에서 f = 640/tan 30° ≈ 1108 px이다. 이 식으로 어림하면 1 m 안의 난간과 수십 m 떨어진 아파트 면은 이동량이 10배 넘게 달라서, H 하나로는 둘 다 맞출 수 없다(계산으로 어림한 것이고, 난간 이동량을 직접 재지는 않았다). 이번 데이터에서 RANSAC은 가장 큰 일관된 집단(먼 아파트 면)에 맞췄고, 다른 영역은 어긋났다(그림 11–12). Set 1에도 같은 현상이 훨씬 약하게 있었을 수 있다. 폰을 렌즈 중심이 아니라 손으로 돌렸기 때문이며, 체크포인트 오차 3.7–4.2 px에는 이것과 클릭 오차가 함께 들어 있을 것으로 본다.</p>
+<p><b>평면 파노라마는 충분한가? 폰은 무엇을 다르게 하나? 다음에 해볼 것.</b> 이번 결과로는 회전 폭이 좁을 때만 충분해 보인다. 66° 회전에 화각 60°만 돼도 끝 프레임이 5.5배 늘어나서 가장자리가 흐리고 커졌고(그림 1), 기준에서 90°에 닿는 회전은 아예 표현할 수 없다. 폰 파노라마 모드의 구현은 공개되어 있지 않지만, 일반적으로 쓰이는 방법은 다음과 같다. 원통(또는 구) 위에 투영해서 회전 방향의 늘어남을 없애고, 자이로스코프로 회전을 추정하고, 여러 프레임에서 가운데 좁은 띠만 가져와 렌즈 왜곡과 시차를 줄이고, 프레임 간 노출을 보정하고, 이음새를 골라 자른 뒤 다중 대역 블렌딩을 한다(Szeliski 8장, Brown &amp; Lowe 2007). 다음에는 다음을 해보고 싶다.</p>
+<ol>
+<li>화각 추정에서 얻은 f ≈ 1108 px로 원통 투영하기</li>
+<li>호모그래피를 체인으로 곱하는 대신 프레임마다 회전을 한꺼번에 추정하기(bundle adjustment)</li>
+<li>노출 보정과, 차이가 작은 곳을 따라 자르는 이음새 + 좁은 띠 블렌딩</li>
+</ol>
+
+<h2>5. 실패와 변경 기록 (모두 2026-12-14)</h2>
+<table class="small">
+<tr><th class="l">실패·관찰</th><th class="l">변경</th></tr>
+<tr><td class="l">합성 테스트: 첫 프레임을 기준으로 하면 마지막 프레임이 90°를 넘어 캔버스가 무한대가 됨(렌더링 5분)</td><td class="l">지평선 처리, 캔버스 상한, E8은 축소 미리보기</td></tr>
+<tr><td class="l">1차 촬영(IMG_8357/58): 회전 92–99°, 최대 12–13°/s, 가까운 난간이 화면에 들어옴</td><td class="l">더 천천히, 난간 없이 재촬영</td></tr>
+<tr><td class="l">메신저로 보낸 영상이 1280×720으로 재압축됨</td><td class="l">원본을 파일로 전송(4K HEVC, 약 50 MB)</td></tr>
+<tr><td class="l">기본 화각 70° 가정으로 회전각이 틀리게 나옴</td><td class="l">K⁻¹HK로 60°를 추정하고, 60–80°가 되게 재촬영</td></tr>
+<tr><td class="l">가운데 인덱스를 기준으로 하니 파노라마가 한쪽으로 쏠림(프레임 간격 불균등)</td><td class="l"><code>--ref best</code> (가장 큰 늘어남 최소화)</td></tr>
+<tr><td class="l">E7: <code>extract_frames.py</code>가 프레임을 하나도 저장하지 못함(한글 경로)</td><td class="l">상대 경로 사용, 저장된 프레임이 없으면 에러를 냄</td></tr>
+<tr><td class="l">E1a/E2: 클릭한 5점의 DLT로 맞는 매칭을 판정하니 정밀도가 0.15–0.49</td><td class="l">RANSAC 기준 호모그래피로 바꾸고 체크포인트로 검증</td></tr>
+<tr><td class="l">검토: 파이프라인의 SIFT 설정이 E1b에서 고른 최종 버전과 다름</td><td class="l">E1b 결과대로 최종 세트를 코드에 명시(다른 AI로 교차 검토), 모든 실험 재실행</td></tr>
+<tr><td class="l">검토: AE/AF 잠금 없이 촬영함(밝기 +14 % 변화, 명세 2.1절 위반)</td><td class="l">AE/AF 잠금으로 재촬영(변화 0.6–3.5 %)</td></tr>
+<tr><td class="l">재촬영 1차: Set 1 회전각 57°에 마지막 프레임에 난간, Set 2에 가까운 물체 없음</td><td class="l">더 왼쪽에서 시작해 난간 전에 멈춤, Set 2는 화면 아래에 난간이 보이게 재촬영</td></tr>
+<tr><td class="l">재촬영 2차: 5개 중 IMG_8379(Set 1, 65.6°, 가장 고른 속도)와 IMG_8378(Set 2, 3프레임) 선택</td><td class="l">체크포인트 새로 작성(이전 영상에서 처음 찍은 점은 3–13 px 어긋나서, 모서리를 확대해 다시 찍음)</td></tr>
+</table>
+
+<h2>6. AI 사용 기록</h2>
+<p><b>사용한 도구.</b> Claude(Claude Code, Opus 5.5): 코드 작성, 분석, 보고서 초안. Codex(OpenAI): 읽기 전용 독립 검토 2회.</p>
+<p><b>요청한 것.</b> 과제와 강의노트를 읽고 할 일 설명, NumPy 파이프라인과 실험 실행 코드 작성, 촬영한 영상이 2.1절 조건을 지키는지 확인, 예측을 쓰기 위한 질문을 받고 내 답을 정리, 체크포인트 검사, 프로젝트 전체를 비판적으로 검토하고 Codex와 교차 확인, 보고서 초안 작성.</p>
+<p><b>내가 직접 한 것.</b> 모든 영상 촬영과 선택, 체크포인트 클릭, 예측 답변(AI는 내 답을 정리하고 이유를 덧붙였으며, 덧붙인 부분은 구분했다), 재촬영, 최종 SIFT 세트, 공개 방식에 대한 결정.</p>
+<p><b>유지하거나 바꾼 것과 이유.</b> 코드 구조는 그대로 썼다. 기준 프레임 규칙, 맞는 매칭의 기준, 최종 SIFT 세트는 실험에서 문제가 드러난 뒤 바꿨다. 두 번째 검토에서 나온 제안(기준 호모그래피를 별도의 매칭 집합으로 추정)은 받아들이지 않았다. 체크포인트가 이미 그와 독립이기 때문이다.</p>
+<p><b>AI 출력에서 찾은 오류</b> (결과를 확인하고 직접 요청한 검토 과정에서 발견):</p>
+<ol>
+<li><code>chain.canvas()</code> 첫 버전에 의미 없는 조건식(<code>… and False</code>)이 들어 있어서, 지평선에 닿는 프레임의 캔버스 크기를 잘못 계산했다.</li>
+<li>처음의 기준 프레임 규칙(가운데 인덱스)은 한쪽으로 쏠린 파노라마를 만들었다.</li>
+<li>클릭한 5점의 DLT로 맞는 매칭을 판정해서 정밀도가 0.15로 나왔고, 검토에서 발견해 교체했다.</li>
+<li>한글이 들어간 절대 경로로 <code>extract_frames.py</code>를 호출해서 E7에 프레임이 없었다.</li>
+<li>내 E4 예측에 "τ가 크면 정확도가 떨어진다"는 설명을 덧붙였는데, 실험 결과와 반대였다.</li>
+<li>처음에는 영상이 AE/AF 잠금 조건을 어겼다는 것을 알아채지 못했다.</li>
+</ol>
+
+<h2>참고문헌</h2>
+<p class="small">D. G. Lowe, Distinctive image features from scale-invariant keypoints, IJCV 2004 · M. Brown, D. G. Lowe, Invariant features from interest point groups, BMVC 2002 · M. Brown, D. G. Lowe, Automatic panoramic image stitching using invariant features, IJCV 2007 · R. Arandjelović, A. Zisserman, Three things everyone should know to improve object retrieval, CVPR 2012 · R. Hartley, In defense of the eight-point algorithm, PAMI 1997 · R. Hartley, A. Zisserman, Multiple View Geometry, 2nd ed. · C. Harris, M. Stephens, A combined corner and edge detector, 1988 · R. Szeliski, Computer Vision: Algorithms and Applications, 2nd ed., 8장 · 강의노트 6–7 (SIFT, 호모그래피, RANSAC, 워핑, 블렌딩)</p>
+
+</body>
+</html>

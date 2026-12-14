@@ -1,0 +1,26 @@
+{
+  "rows": [
+    {
+      "pair": "0-1",
+      "matches": 2386,
+      "inliers(H1)": 1207,
+      "inlier_ratio": 0.5058675607711651,
+      "inliers(H2 on outliers)": 381,
+      "median_residual_px": 2.7377268501763417,
+      "disp_inliers_px": 148.05404418657398,
+      "disp_outliers_px": 177.30834723723527,
+      "cp_err_px": 39.6055537681489
+    },
+    {
+      "pair": "1-2",
+      "matches": 2179,
+      "inliers(H1)": 1264,
+      "inlier_ratio": 0.5800826067003213,
+      "inliers(H2 on outliers)": 463,
+      "median_residual_px": 2.522405969123489,
+      "disp_inliers_px": 262.1221089492453,
+      "disp_outliers_px": 258.87448696231155,
+      "cp_err_px": 7.581799511226788
+    }
+  ]
+}

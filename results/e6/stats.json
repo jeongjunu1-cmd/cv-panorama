@@ -1,0 +1,191 @@
+{
+  "rows": [
+    {
+      "band": 0,
+      "seam_jump_mean": 1.5210336446762085,
+      "seam_jump_max": 1.7824817895889282,
+      "ghost_px_total": 0,
+      "ghost_%_of_overlap": 0.0,
+      "overlap_absdiff_mean": 8.307347138722738
+    },
+    {
+      "band": 10,
+      "seam_jump_mean": 0.9977296392122904,
+      "seam_jump_max": 1.0027557611465454,
+      "ghost_px_total": 978,
+      "ghost_%_of_overlap": 0.04384938409101303,
+      "overlap_absdiff_mean": 8.306601206461588
+    },
+    {
+      "band": 50,
+      "seam_jump_mean": 0.9367982546488444,
+      "seam_jump_max": 0.9601359367370605,
+      "ghost_px_total": 5997,
+      "ghost_%_of_overlap": 0.2688801190120707,
+      "overlap_absdiff_mean": 8.306406339009603
+    },
+    {
+      "band": 200,
+      "seam_jump_mean": 0.929603119691213,
+      "seam_jump_max": 0.9555203318595886,
+      "ghost_px_total": 22286,
+      "ghost_%_of_overlap": 0.9992099937140249,
+      "overlap_absdiff_mean": 8.31717824935913
+    },
+    {
+      "band": "full",
+      "seam_jump_mean": 0.9297603766123453,
+      "seam_jump_max": 0.9546952247619629,
+      "ghost_px_total": 99965,
+      "ghost_%_of_overlap": 4.482007853433658,
+      "overlap_absdiff_mean": 8.347684542338053
+    }
+  ],
+  "seams": {
+    "0": [
+      {
+        "overlap_px": 494266,
+        "ghost_px": 0,
+        "mean_absdiff": 8.980562210083008,
+        "seam_jump": 1.3887991905212402,
+        "cx": 1381.0445933970777,
+        "cy": 1034.8607672791572,
+        "horizontal": true
+      },
+      {
+        "overlap_px": 496076,
+        "ghost_px": 0,
+        "mean_absdiff": 8.68980598449707,
+        "seam_jump": 1.391819953918457,
+        "cx": 1965.1861529281805,
+        "cy": 1045.5196522307065,
+        "horizontal": true
+      },
+      {
+        "overlap_px": 1240020,
+        "ghost_px": 0,
+        "mean_absdiff": 7.251673221588135,
+        "seam_jump": 1.7824817895889282,
+        "cx": 2693.832957532943,
+        "cy": 1064.8740238060677,
+        "horizontal": true
+      }
+    ],
+    "10": [
+      {
+        "overlap_px": 494266,
+        "ghost_px": 374,
+        "mean_absdiff": 8.980562210083008,
+        "seam_jump": 0.9936491847038269,
+        "cx": 1381.0445933970777,
+        "cy": 1034.8607672791572,
+        "horizontal": true
+      },
+      {
+        "overlap_px": 496076,
+        "ghost_px": 232,
+        "mean_absdiff": 8.68980598449707,
+        "seam_jump": 1.0027557611465454,
+        "cx": 1965.1861529281805,
+        "cy": 1045.5196522307065,
+        "horizontal": true
+      },
+      {
+        "overlap_px": 1240020,
+        "ghost_px": 372,
+        "mean_absdiff": 7.2494354248046875,
+        "seam_jump": 0.996783971786499,
+        "cx": 2693.832957532943,
+        "cy": 1064.8740238060677,
+        "horizontal": true
+      }
+    ],
+    "50": [
+      {
+        "overlap_px": 494266,
+        "ghost_px": 2026,
+        "mean_absdiff": 8.980562210083008,
+        "seam_jump": 0.9318183660507202,
+        "cx": 1381.0445933970777,
+        "cy": 1034.8607672791572,
+        "horizontal": true
+      },
+      {
+        "overlap_px": 496076,
+        "ghost_px": 1240,
+        "mean_absdiff": 8.68980598449707,
+        "seam_jump": 0.9601359367370605,
+        "cx": 1965.1861529281805,
+        "cy": 1045.5196522307065,
+        "horizontal": true
+      },
+      {
+        "overlap_px": 1240020,
+        "ghost_px": 2731,
+        "mean_absdiff": 7.2488508224487305,
+        "seam_jump": 0.9184404611587524,
+        "cx": 2693.832957532943,
+        "cy": 1064.8740238060677,
+        "horizontal": true
+      }
+    ],
+    "200": [
+      {
+        "overlap_px": 494266,
+        "ghost_px": 7856,
+        "mean_absdiff": 8.980562210083008,
+        "seam_jump": 0.9215735793113708,
+        "cx": 1381.0445933970777,
+        "cy": 1034.8607672791572,
+        "horizontal": true
+      },
+      {
+        "overlap_px": 496076,
+        "ghost_px": 6113,
+        "mean_absdiff": 8.68980598449707,
+        "seam_jump": 0.9555203318595886,
+        "cx": 1965.1861529281805,
+        "cy": 1045.5196522307065,
+        "horizontal": true
+      },
+      {
+        "overlap_px": 1240020,
+        "ghost_px": 8317,
+        "mean_absdiff": 7.2811665534973145,
+        "seam_jump": 0.9117154479026794,
+        "cx": 2693.832957532943,
+        "cy": 1064.8740238060677,
+        "horizontal": true
+      }
+    ],
+    "full": [
+      {
+        "overlap_px": 494266,
+        "ghost_px": 31327,
+        "mean_absdiff": 8.980562210083008,
+        "seam_jump": 0.9193485975265503,
+        "cx": 1381.0445933970777,
+        "cy": 1034.8607672791572,
+        "horizontal": true
+      },
+      {
+        "overlap_px": 496076,
+        "ghost_px": 21419,
+        "mean_absdiff": 8.641529083251953,
+        "seam_jump": 0.9546952247619629,
+        "cx": 1965.1861529281805,
+        "cy": 1045.5196522307065,
+        "horizontal": true
+      },
+      {
+        "overlap_px": 1240020,
+        "ghost_px": 47219,
+        "mean_absdiff": 7.420962333679199,
+        "seam_jump": 0.915237307548523,
+        "cx": 2693.832957532943,
+        "cy": 1064.8740238060677,
+        "horizontal": true
+      }
+    ]
+  }
+}

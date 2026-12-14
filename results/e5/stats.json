@@ -1,0 +1,77 @@
+{
+  "rows": [
+    {
+      "method": "forward",
+      "interp": "nearest",
+      "holes_total": 5460158,
+      "holes_%_of_footprint": 60.5493552789193,
+      "holes_frame3(far end)": 4182405,
+      "holes_frame1(ref)": 0,
+      "MAE_vs_frame1": 9.450210571289062,
+      "time_s": 3.9046144485473633
+    },
+    {
+      "method": "forward",
+      "interp": "bilinear",
+      "holes_total": 2844138,
+      "holes_%_of_footprint": 31.53951263393385,
+      "holes_frame3(far end)": 2774339,
+      "holes_frame1(ref)": 0,
+      "MAE_vs_frame1": 8.892141342163086,
+      "time_s": 3.3734846115112305
+    },
+    {
+      "method": "inverse",
+      "interp": "nearest",
+      "holes_total": 0,
+      "holes_%_of_footprint": 0.0,
+      "holes_frame3(far end)": 0,
+      "holes_frame1(ref)": 0,
+      "MAE_vs_frame1": 9.514692306518555,
+      "time_s": 1.518484354019165
+    },
+    {
+      "method": "inverse",
+      "interp": "bilinear",
+      "holes_total": 0,
+      "holes_%_of_footprint": 0.0,
+      "holes_frame3(far end)": 0,
+      "holes_frame1(ref)": 0,
+      "MAE_vs_frame1": 8.860962867736816,
+      "time_s": 4.173258304595947
+    }
+  ],
+  "holes_per_frame": {
+    "forward-nearest": [
+      649344,
+      0,
+      628409,
+      4182405
+    ],
+    "forward-bilinear": [
+      37548,
+      0,
+      32251,
+      2774339
+    ],
+    "inverse-nearest": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "inverse-bilinear": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "area_stretch": [
+    1.6477890034173988,
+    1.0,
+    1.6241094039286075,
+    5.512917485455663
+  ],
+  "ref": 1
+}

@@ -1,0 +1,256 @@
+
+===== e1b =====
+  add       lecture (baseline)           correct  3596  precision 0.700  (4s)
+  add       + desc_scale                 correct  4818  precision 0.817  (4s)
+  add       + ori_interp                 correct  5914  precision 0.836  (5s)
+  add       + multi_ori                  correct  7304  precision 0.843  (5s)
+  add       + desc_gauss                 correct  7288  precision 0.831  (5s)
+  add       + trilinear                  correct  7680  precision 0.844  (6s)
+  add       + clip                       correct  7697  precision 0.848  (6s)
+  add       + subpixel                   correct  6775  precision 0.907  (6s)
+  add       + edge                       correct  5530  precision 0.915  (5s)
+  add       + upsample                   correct 14270  precision 0.919  (21s)
+  add       + rootsift                   correct 14385  precision 0.934  (24s)
+[e1b] improvements with a positive cumulative delta: ['desc_scale', 'ori_interp', 'multi_ori', 'trilinear', 'clip', 'upsample', 'rootsift']
+  ablation  final                        correct 23440  precision 0.910  (32s)
+  ablation  - desc_scale                 correct 17908  precision 0.829  (33s)
+  ablation  - ori_interp                 correct 21823  precision 0.899  (33s)
+  ablation  - multi_ori                  correct 19599  precision 0.905  (30s)
+  ablation  - trilinear                  correct 22259  precision 0.934  (25s)
+  ablation  - upsample                   correct  7761  precision 0.869  (7s)
+  ablation  - rootsift                   correct 22680  precision 0.892  (32s)
+
+[e1b] table
+| stage | change | kp | s1.5_correct | s1.5_prec | s2.0_correct | s2.0_prec | s3.0_correct | s3.0_prec | r15_correct | r15_prec | r30_correct | r30_prec | r90_correct | r90_prec | total_correct | total_prec | delta_correct |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| add | lecture (baseline) | 2731 | 99 | 0.269 | 660 | 0.7127 | 48 | 0.1308 | 412 | 0.5722 | 1172 | 0.8259 | 1205 | 0.9019 | 3596 | 0.7002 |  |
+| add | + desc_scale | 2731 | 705 | 0.7756 | 696 | 0.8179 | 284 | 0.6469 | 721 | 0.7542 | 1226 | 0.8312 | 1186 | 0.9368 | 4818 | 0.8172 | 1222 |
+| add | + ori_interp | 2731 | 911 | 0.8005 | 719 | 0.8034 | 385 | 0.6962 | 1247 | 0.8313 | 1357 | 0.845 | 1295 | 0.9343 | 5914 | 0.8355 | 1096 |
+| add | + multi_ori | 3240 | 1123 | 0.8097 | 928 | 0.8155 | 486 | 0.7003 | 1564 | 0.835 | 1659 | 0.8552 | 1544 | 0.9449 | 7304 | 0.8428 | 1390 |
+| add | + desc_gauss | 3240 | 1123 | 0.7892 | 920 | 0.8028 | 485 | 0.6671 | 1542 | 0.829 | 1667 | 0.8483 | 1551 | 0.9411 | 7288 | 0.8311 | -16 |
+| add | + trilinear | 3240 | 1181 | 0.8095 | 952 | 0.813 | 510 | 0.7317 | 1760 | 0.8437 | 1732 | 0.8469 | 1545 | 0.9426 | 7680 | 0.8442 | 392 |
+| add | + clip | 3240 | 1171 | 0.8138 | 953 | 0.8244 | 502 | 0.7426 | 1799 | 0.8387 | 1726 | 0.8486 | 1546 | 0.9479 | 7697 | 0.8476 | 17 |
+| add | + subpixel | 2715 | 1076 | 0.8798 | 772 | 0.8446 | 425 | 0.7616 | 1686 | 0.952 | 1579 | 0.9256 | 1237 | 0.9552 | 6775 | 0.9073 | -922 |
+| add | + edge | 2150 | 882 | 0.9065 | 640 | 0.8432 | 334 | 0.784 | 1405 | 0.948 | 1302 | 0.932 | 967 | 0.9603 | 5530 | 0.915 | -1245 |
+| add | + upsample | 5597 | 2420 | 0.9149 | 1581 | 0.8464 | 785 | 0.7364 | 3335 | 0.948 | 3238 | 0.9532 | 2911 | 0.9582 | 14270 | 0.9187 | 8740 |
+| add | + rootsift | 5597 | 2439 | 0.9267 | 1589 | 0.8641 | 791 | 0.8163 | 3382 | 0.9538 | 3268 | 0.9575 | 2916 | 0.972 | 14385 | 0.9342 | 115 |
+| ablation | final | 9835 | 3806 | 0.892 | 2361 | 0.8481 | 1188 | 0.7699 | 5557 | 0.9246 | 5359 | 0.9214 | 5169 | 0.9673 | 23440 | 0.9098 |  |
+| ablation | - desc_scale | 9835 | 577 | 0.4466 | 2118 | 0.7484 | 252 | 0.2409 | 4828 | 0.8969 | 4896 | 0.8972 | 5237 | 0.9363 | 17908 | 0.829 | -5532 |
+| ablation | - ori_interp | 10185 | 3363 | 0.867 | 2415 | 0.8489 | 1024 | 0.7293 | 4954 | 0.9169 | 5037 | 0.9095 | 5030 | 0.9651 | 21823 | 0.8988 | -1617 |
+| ablation | - multi_ori | 8405 | 3216 | 0.8847 | 1929 | 0.8383 | 969 | 0.7535 | 4630 | 0.9223 | 4446 | 0.9156 | 4409 | 0.9652 | 19599 | 0.9046 | -3841 |
+| ablation | - trilinear | 9835 | 3742 | 0.9205 | 2304 | 0.8923 | 1165 | 0.8655 | 4662 | 0.93 | 5191 | 0.9399 | 5195 | 0.9783 | 22259 | 0.9337 | -1181 |
+| ablation | - upsample | 3240 | 1187 | 0.8237 | 960 | 0.8751 | 495 | 0.801 | 1840 | 0.853 | 1739 | 0.8562 | 1540 | 0.9686 | 7761 | 0.8687 | -15679 |
+| ablation | - rootsift | 9835 | 3652 | 0.8712 | 2333 | 0.8241 | 1189 | 0.7286 | 5119 | 0.9091 | 5231 | 0.9112 | 5156 | 0.9548 | 22680 | 0.892 | -760 |
+
+  improvements that raised the correct matches when added: ['desc_scale', 'ori_interp', 'multi_ori', 'trilinear', 'clip', 'upsample', 'rootsift']
+  final version used for the ablation: ['desc_scale', 'ori_interp', 'multi_ori', 'trilinear', 'upsample', 'rootsift']
+===== e1b done in 283s =====
+
+===== e5 =====
+
+[e5] table
+| method | interp | holes_total | holes_%_of_footprint | holes_frame3(far end) | holes_frame1(ref) | MAE_vs_frame1 | time_s |
+|---|---|---|---|---|---|---|---|
+| forward | nearest | 5460158 | 60.55 | 4182405 | 0 | 9.45 | 3.905 |
+| forward | bilinear | 2844138 | 31.54 | 2774339 | 0 | 8.892 | 3.373 |
+| inverse | nearest | 0 | 0 | 0 | 0 | 9.515 | 1.518 |
+| inverse | bilinear | 0 | 0 | 0 | 0 | 8.861 | 4.173 |
+
+===== e5 done in 24s =====
+
+===== e6 =====
+
+[e6] table
+| band | seam_jump_mean | seam_jump_max | ghost_px_total | ghost_%_of_overlap | overlap_absdiff_mean |
+|---|---|---|---|---|---|
+| 0 | 1.521 | 1.782 | 0 | 0 | 8.307 |
+| 10 | 0.9977 | 1.003 | 978 | 0.04385 | 8.307 |
+| 50 | 0.9368 | 0.9601 | 5997 | 0.2689 | 8.306 |
+| 200 | 0.9296 | 0.9555 | 22286 | 0.9992 | 8.317 |
+| full | 0.9298 | 0.9547 | 99965 | 4.482 | 8.348 |
+
+===== e6 done in 39s =====
+
+===== e7 =====
+Video: 3840x2160, 29.6 fps, 480 frames (16.2 s), Set 1
+Sweep: about 66 deg   Panning speed: median 4.1 deg/s, fastest 10% 4.8 deg/s
+Sharpness: median 2139, sharp frames 480/480
+Kept 96 frames (every 5) -> data\set1_every5/frame_000.jpg ...  long side 1280 px
+
+The capture is within Section 2.1.
+Video: 3840x2160, 29.6 fps, 480 frames (16.2 s), Set 1
+Sweep: about 66 deg   Panning speed: median 4.1 deg/s, fastest 10% 4.8 deg/s
+Sharpness: median 2139, sharp frames 480/480
+Kept 32 frames (every 15) -> data\set1_every15/frame_000.jpg ...  long side 1280 px
+
+The capture is within Section 2.1.
+Video: 3840x2160, 29.6 fps, 480 frames (16.2 s), Set 1
+Sweep: about 66 deg   Panning speed: median 4.1 deg/s, fastest 10% 4.8 deg/s
+Sharpness: median 2139, sharp frames 480/480
+Kept 16 frames (every 30) -> data\set1_every30/frame_000.jpg ...  long side 1280 px
+
+The capture is within Section 2.1.
+Video: 3840x2160, 29.6 fps, 480 frames (16.2 s), Set 1
+Sweep: about 66 deg   Panning speed: median 4.1 deg/s, fastest 10% 4.8 deg/s
+Sharpness: median 2139, sharp frames 480/480
+Kept 8 frames (every 60) -> data\set1_every60/frame_000.jpg ...  long side 1280 px
+
+The capture is within Section 2.1.
+  features frame_000.jpg (sift): 9653 key-points, 4.6s
+  features frame_001.jpg (sift): 9564 key-points, 4.3s
+  features frame_002.jpg (sift): 9438 key-points, 4.3s
+  features frame_003.jpg (sift): 9551 key-points, 4.3s
+  features frame_004.jpg (sift): 9429 key-points, 4.2s
+  features frame_005.jpg (sift): 9638 key-points, 4.2s
+  features frame_006.jpg (sift): 9530 key-points, 4.3s
+  features frame_007.jpg (sift): 9477 key-points, 4.2s
+  features frame_008.jpg (sift): 9124 key-points, 4.1s
+  features frame_009.jpg (sift): 9209 key-points, 4.2s
+  features frame_010.jpg (sift): 9013 key-points, 4.0s
+  features frame_011.jpg (sift): 9211 key-points, 4.1s
+  features frame_012.jpg (sift): 8660 key-points, 4.0s
+  features frame_013.jpg (sift): 8612 key-points, 4.1s
+  features frame_014.jpg (sift): 8788 key-points, 4.0s
+  features frame_015.jpg (sift): 9176 key-points, 4.1s
+  features frame_016.jpg (sift): 8939 key-points, 4.1s
+  features frame_017.jpg (sift): 8932 key-points, 4.1s
+  features frame_018.jpg (sift): 9052 key-points, 4.1s
+  features frame_019.jpg (sift): 9392 key-points, 4.3s
+  features frame_020.jpg (sift): 9297 key-points, 4.4s
+  features frame_021.jpg (sift): 9282 key-points, 4.3s
+  features frame_022.jpg (sift): 9166 key-points, 4.3s
+  features frame_023.jpg (sift): 9255 key-points, 4.2s
+  features frame_024.jpg (sift): 9174 key-points, 4.1s
+  features frame_025.jpg (sift): 9537 key-points, 4.2s
+  features frame_026.jpg (sift): 9589 key-points, 4.2s
+  features frame_027.jpg (sift): 10202 key-points, 4.3s
+  features frame_028.jpg (sift): 10015 key-points, 4.4s
+  features frame_029.jpg (sift): 9944 key-points, 4.6s
+  features frame_030.jpg (sift): 9873 key-points, 4.5s
+  features frame_031.jpg (sift): 9728 key-points, 4.5s
+  features frame_032.jpg (sift): 9649 key-points, 4.7s
+  features frame_033.jpg (sift): 9602 key-points, 4.8s
+  features frame_034.jpg (sift): 9458 key-points, 5.0s
+  features frame_035.jpg (sift): 9856 key-points, 4.9s
+  features frame_036.jpg (sift): 9394 key-points, 4.8s
+  features frame_037.jpg (sift): 9243 key-points, 4.9s
+  features frame_038.jpg (sift): 9295 key-points, 5.3s
+  features frame_039.jpg (sift): 9563 key-points, 4.4s
+  features frame_040.jpg (sift): 9211 key-points, 4.5s
+  features frame_041.jpg (sift): 9505 key-points, 4.3s
+  features frame_042.jpg (sift): 9737 key-points, 4.3s
+  features frame_043.jpg (sift): 10083 key-points, 4.3s
+  features frame_044.jpg (sift): 9813 key-points, 4.3s
+  features frame_045.jpg (sift): 9789 key-points, 4.2s
+  features frame_046.jpg (sift): 9716 key-points, 4.2s
+  features frame_047.jpg (sift): 9965 key-points, 4.6s
+  features frame_048.jpg (sift): 9427 key-points, 4.2s
+  features frame_049.jpg (sift): 9743 key-points, 4.3s
+  features frame_050.jpg (sift): 9670 key-points, 4.3s
+  features frame_051.jpg (sift): 9725 key-points, 4.5s
+  features frame_052.jpg (sift): 9651 key-points, 4.6s
+  features frame_053.jpg (sift): 9675 key-points, 4.6s
+  features frame_054.jpg (sift): 9825 key-points, 4.9s
+  features frame_055.jpg (sift): 10081 key-points, 4.6s
+  features frame_056.jpg (sift): 10071 key-points, 4.9s
+  features frame_057.jpg (sift): 9885 key-points, 5.2s
+  features frame_058.jpg (sift): 9799 key-points, 4.9s
+  features frame_059.jpg (sift): 9950 key-points, 4.6s
+  features frame_060.jpg (sift): 9924 key-points, 5.1s
+  features frame_061.jpg (sift): 9894 key-points, 4.8s
+  features frame_062.jpg (sift): 9802 key-points, 4.7s
+  features frame_063.jpg (sift): 9906 key-points, 4.7s
+  features frame_064.jpg (sift): 9720 key-points, 4.4s
+  features frame_065.jpg (sift): 9696 key-points, 6.2s
+  features frame_066.jpg (sift): 9779 key-points, 6.1s
+  features frame_067.jpg (sift): 10003 key-points, 4.8s
+  features frame_068.jpg (sift): 9887 key-points, 7.2s
+  features frame_069.jpg (sift): 9714 key-points, 7.4s
+  features frame_070.jpg (sift): 9305 key-points, 7.0s
+  features frame_071.jpg (sift): 9585 key-points, 6.9s
+  features frame_072.jpg (sift): 9643 key-points, 6.9s
+  features frame_073.jpg (sift): 9433 key-points, 6.5s
+  features frame_074.jpg (sift): 8816 key-points, 6.3s
+  features frame_075.jpg (sift): 8986 key-points, 7.1s
+  features frame_076.jpg (sift): 9346 key-points, 6.3s
+  features frame_077.jpg (sift): 9610 key-points, 6.2s
+  features frame_078.jpg (sift): 9346 key-points, 4.6s
+  features frame_079.jpg (sift): 9330 key-points, 4.8s
+  features frame_080.jpg (sift): 8822 key-points, 4.6s
+  features frame_081.jpg (sift): 8975 key-points, 4.8s
+  features frame_082.jpg (sift): 8984 key-points, 4.4s
+  features frame_083.jpg (sift): 9064 key-points, 4.3s
+  features frame_084.jpg (sift): 8808 key-points, 4.4s
+  features frame_000.jpg (sift): 9653 key-points, 5.1s
+  features frame_001.jpg (sift): 9551 key-points, 5.2s
+  features frame_002.jpg (sift): 9530 key-points, 5.2s
+  features frame_003.jpg (sift): 9209 key-points, 5.1s
+  features frame_004.jpg (sift): 8660 key-points, 5.0s
+  features frame_005.jpg (sift): 9176 key-points, 5.1s
+  features frame_006.jpg (sift): 9052 key-points, 5.1s
+  features frame_007.jpg (sift): 9282 key-points, 5.3s
+  features frame_008.jpg (sift): 9174 key-points, 5.4s
+  features frame_009.jpg (sift): 10202 key-points, 5.6s
+  features frame_010.jpg (sift): 9873 key-points, 7.1s
+  features frame_011.jpg (sift): 9602 key-points, 5.4s
+  features frame_012.jpg (sift): 9394 key-points, 5.2s
+  features frame_013.jpg (sift): 9563 key-points, 5.3s
+  features frame_014.jpg (sift): 9737 key-points, 5.3s
+  features frame_015.jpg (sift): 9789 key-points, 5.3s
+  features frame_016.jpg (sift): 9427 key-points, 5.3s
+  features frame_017.jpg (sift): 9725 key-points, 5.4s
+  features frame_018.jpg (sift): 9825 key-points, 5.2s
+  features frame_019.jpg (sift): 9885 key-points, 5.3s
+  features frame_020.jpg (sift): 9924 key-points, 5.4s
+  features frame_021.jpg (sift): 9906 key-points, 5.3s
+  features frame_022.jpg (sift): 9779 key-points, 5.4s
+  features frame_023.jpg (sift): 9714 key-points, 5.3s
+  features frame_024.jpg (sift): 9643 key-points, 5.3s
+  features frame_025.jpg (sift): 8986 key-points, 5.3s
+  features frame_026.jpg (sift): 9346 key-points, 5.1s
+  features frame_027.jpg (sift): 8975 key-points, 5.2s
+  features frame_028.jpg (sift): 8808 key-points, 5.2s
+  features frame_000.jpg (sift): 9653 key-points, 15.1s
+  features frame_001.jpg (sift): 9530 key-points, 15.8s
+  features frame_002.jpg (sift): 8660 key-points, 14.9s
+  features frame_003.jpg (sift): 9052 key-points, 15.2s
+  features frame_004.jpg (sift): 9174 key-points, 15.5s
+  features frame_005.jpg (sift): 9873 key-points, 15.9s
+  features frame_006.jpg (sift): 9394 key-points, 15.3s
+  features frame_007.jpg (sift): 9737 key-points, 15.2s
+  features frame_008.jpg (sift): 9427 key-points, 14.8s
+  features frame_009.jpg (sift): 9825 key-points, 15.5s
+  features frame_010.jpg (sift): 9924 key-points, 15.5s
+  features frame_011.jpg (sift): 9779 key-points, 15.5s
+  features frame_012.jpg (sift): 9643 key-points, 15.1s
+  features frame_013.jpg (sift): 9346 key-points, 15.1s
+  features frame_014.jpg (sift): 8808 key-points, 14.6s
+  features frame_000.jpg (sift): 9653 key-points, 14.6s
+  features frame_001.jpg (sift): 8660 key-points, 13.6s
+  features frame_002.jpg (sift): 9174 key-points, 13.9s
+  features frame_003.jpg (sift): 9394 key-points, 14.5s
+  features frame_004.jpg (sift): 9427 key-points, 13.9s
+  features frame_005.jpg (sift): 9924 key-points, 14.7s
+  features frame_006.jpg (sift): 9643 key-points, 15.3s
+  features frame_007.jpg (sift): 8808 key-points, 15.0s
+
+[e7] table
+| every | frames | pairs | inliers_mean | inliers_min | failed_pairs(<12 inl) | last_frame_ray_err_deg | last_frame_ray_err_px | |M-R*|_F | yaw_chain_deg | yaw_phasecorr_deg | pitch_deg | roll_deg |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 5 | 85 | 84 | 5665 | 5094 | 0 | 0.3497 | 6.767 | 0.01738 | 61.88 | 57.77 | -0.05567 | -0.9878 |
+| 15 | 29 | 28 | 5192 | 4650 | 0 | 0.3578 | 6.922 | 0.01418 | 61.99 | 57.77 | 0.02191 | -0.8833 |
+| 30 | 15 | 14 | 4771 | 4155 | 0 | 0.4173 | 8.074 | 0.01504 | 61.93 | 57.77 | 0.08763 | -0.8392 |
+| 60 | 8 | 7 | 3845 | 3367 | 0 | 0.3732 | 7.221 | 0.01236 | 62.09 | 57.77 | 0.09196 | -0.816 |
+
+===== e7 done in 2547s =====
+
+===== e8 =====
+
+[e8] table
+| reference | stretch_first_frame | stretch_last_frame | stretch_max | canvas_w | canvas_h | canvas_Mpx | frame_reaches_horizon | canvas_cut_at_max_side |
+|---|---|---|---|---|---|---|---|---|
+| first (0) | 1 | inf | inf | inf | inf | inf | True | True |
+| middle (2) | 23.98 | 1.239 | 23.98 | 9812 | 4821 | 47.3 | False | True |
+| best (1) | 1.648 | 5.513 | 5.513 | 5499 | 2238 | 12.31 | False | False |
+
+===== e8 done in 47s =====
