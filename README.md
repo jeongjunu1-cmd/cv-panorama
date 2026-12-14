@@ -87,6 +87,7 @@ E2 한 번 실행에 약 6–8분 걸린다.
 ## 데이터
 
 - `data/set1.mov`, `data/set2.mov` — 원본 영상 (iPhone SE 3, 3840x2160, 29.64 fps, HEVC; 각 100 MB 미만)
+  - HEVC(H.265) 형식이라 Windows 기본 플레이어에서는 코덱이 없으면 재생되지 않는다. VLC media player로 열면 바로 재생된다.
 - `data/set1_frames/`, `data/set2_frames/` — 추출한 프레임 + `summary.json`, `manifest.csv`
 - `data/checkpoints_set1.json`, `data/checkpoints_set2.json` — 손으로 찍은 체크포인트
 - `results/` — 모든 실험의 통계와 그림, 최종 파노라마
